@@ -12,8 +12,8 @@ make
 # Or build just the library
 make lib
 
-# Run the z_g spectrum example
-cd examples/zg_spectrum
+# Run the z_g spectrum analysis
+cd analyses/zg_spectrum
 ./zg_spectrum -nev 100000 -sqrts 91.19 -zcut 0.1 -out output/results.dat
 ```
 
@@ -26,7 +26,7 @@ event2/
 ├── doc/                         # Documentation
 │   ├── OVERVIEW.md             # Comprehensive C++ interface guide
 │   ├── event2.pdf              # Original documentation
-│   └── examples/               # Example documentation
+│   └── examples/               # Analysis documentation
 ├── src/                         # Source code
 │   ├── cpp/                    # C++ headers
 │   │   ├── event2.h           # Main C++ interface
@@ -36,7 +36,7 @@ event2/
 │       └── event2_03-stripped.f
 ├── lib/                         # Compiled libraries (generated)
 │   └── libevent2.a
-├── examples/                    # Example analyses
+├── analyses/                    # Analysis programs
 │   └── zg_spectrum/            # z_g spectrum analysis
 │       ├── zg_spectrum.cc
 │       ├── Makefile
@@ -49,12 +49,12 @@ event2/
 - **C++ Interface**: Modern C++ wrapper around Fortran core
 - **FastJet Integration**: Seamless integration with FastJet for jet clustering
 - **Statistical Tools**: Built-in histogram and error analysis utilities
-- **Extensible**: Easy to create new analyses based on examples
+- **Extensible**: Easy to create new analyses
 
 ## Documentation
 
 - See `doc/OVERVIEW.md` for a comprehensive guide to the C++ interface
-- See `doc/examples/README_zg_spectrum.md` for the z_g spectrum example
+- See `doc/examples/README_zg_spectrum.md` for the z_g spectrum analysis
 - See `doc/event2.pdf` for original EVENT2 documentation
 
 ## References

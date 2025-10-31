@@ -5,12 +5,12 @@ build/
 lib/libevent2.a
 
 # Executables
-examples/*/zg_spectrum
-examples/*/analysis
+analyses/*/zg_spectrum
+analyses/*/analysis
 
 # Output data files (keep directory structure)
-examples/*/output/*.dat
-!examples/*/output/.gitkeep
+analyses/*/output/*.dat
+!analyses/*/output/.gitkeep
 
 # Fortran compiled modules
 *.mod
