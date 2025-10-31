@@ -24,7 +24,7 @@ FASTJET_LIBS = $(shell $(FASTJET_CONFIG) --libs --plugins 2>/dev/null || echo ""
 
 # Compiler flags
 CXXFLAGS = -O2 -Wall -I$(CPP_DIR)
-FFLAGS = -O3
+FFLAGS = -O3 -std=legacy -w
 
 # Linker flags
 LDFLAGS = -L$(LIB_DIR) -levent2 -lgfortran -lm
