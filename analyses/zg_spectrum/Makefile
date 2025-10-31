@@ -45,7 +45,7 @@ $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
 zg_spectrum: zg_spectrum.o $(LIB_DIR)/libevent2.a
 	$(CXX) zg_spectrum.o $(LDFLAGS) -lfastjetcontribfragile $(FASTJET_LIBS) -o zg_spectrum
 
-zg_spectrum.o: zg_spectrum.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h
+zg_spectrum.o: zg_spectrum.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h $(CPP_DIR)/IOUtils.hh $(CPP_DIR)/CLIUtils.hh
 	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c zg_spectrum.cc
 
 # Clean targets

@@ -11,6 +11,7 @@
 #include "SimpleHist.hh"
 #include "AverageAndError.hh"
 #include "IOUtils.hh"
+#include "CLIUtils.hh"
 #include <fastjet/ClusterSequence.hh>
 #include <fastjet/contrib/SoftDrop.hh>
 
@@ -220,45 +221,25 @@ void write_output() {
 //----------------------------------------------------------------------
 // Main program
 int main(int argc, char** argv) {
-  // Parse simple command-line arguments
-  nev = 100000;
-  em = 91.19;  // Z mass
+  // Set up command-line argument parser
   int nf = 5;
+  CLIUtils::ArgumentParser parser(argv[0], "Compute NLO z_g spectrum with color factor decomposition");
   
-  for (int i = 1; i < argc; i++) {
-    string arg = argv[i];
-    if (arg == "-nev" && i+1 < argc) {
-      nev = atoi(argv[++i]);
-    } else if (arg == "-sqrts" && i+1 < argc) {
-      em = atof(argv[++i]);
-    } else if (arg == "-R" && i+1 < argc) {
-      R = atof(argv[++i]);
-    } else if (arg == "-beta" && i+1 < argc) {
-      beta_sd = atof(argv[++i]);
-    } else if (arg == "-zcut" && i+1 < argc) {
-      zcut = atof(argv[++i]);
-    } else if (arg == "-Eminfrac" && i+1 < argc) {
-      Emin_frac = atof(argv[++i]);
-    } else if (arg == "-out" && i+1 < argc) {
-      outpath = argv[++i];
-      // Remove trailing slash if present
-      if (!outpath.empty() && outpath[outpath.length()-1] == '/') {
-        outpath = outpath.substr(0, outpath.length()-1);
-      }
-    } else if (arg == "-h" || arg == "--help") {
-      cout << "Usage: " << argv[0] << " [options]" << endl;
-      cout << "Options:" << endl;
-      cout << "  -nev <n>        Number of events (default: 100000)" << endl;
-      cout << "  -sqrts <E>      Center-of-mass energy in GeV (default: 91.19)" << endl;
-      cout << "  -R <R>          Jet radius (default: 0.4)" << endl;
-      cout << "  -beta <beta>    SoftDrop beta parameter (default: 0.0)" << endl;
-      cout << "  -zcut <zcut>    SoftDrop z_cut threshold (default: 0.1)" << endl;
-      cout << "  -Eminfrac <f>   Min jet energy as fraction of beam (default: 0.8)" << endl;
-      cout << "  -out <path>     Output directory path (default: .)" << endl;
-      cout << "  -h, --help      Show this help message" << endl;
-      return 0;
-    }
+  parser.add_option("-nev", nev, "Number of events", 100000);
+  parser.add_option("-sqrts", em, "Center-of-mass energy in GeV", 91.19);
+  parser.add_option("-R", R, "Jet radius", 0.4);
+  parser.add_option("-beta", beta_sd, "SoftDrop beta parameter", 0.0);
+  parser.add_option("-zcut", zcut, "SoftDrop z_cut threshold", 0.1);
+  parser.add_option("-Eminfrac", Emin_frac, "Min jet energy as fraction of beam", 0.8);
+  parser.add_option("-out", outpath, "Output directory path", string("."));
+  
+  // Parse command-line arguments
+  if (!parser.parse(argc, argv)) {
+    return 0;  // Help was printed or error occurred
   }
+  
+  // Remove trailing slash from output path if present
+  outpath = IOUtils::remove_trailing_slash(outpath);
 
   // Initialize jet definition (e+e- generalized kt with p=-1 gives anti-kt)
   jet_def = JetDefinition(ee_genkt_algorithm, R, -1.0);
@@ -271,7 +252,7 @@ int main(int argc, char** argv) {
   cout << "z_g Spectrum Analysis" << endl;
   cout << "========================================" << endl;
   cout << "Events: " << nev << endl;
-  cout << "sqrt(s) = " << em << " GeV" << endl;
+  cout << "sqrt(s) = " << em << " GeV" <<id write_output() { endl;
   cout << "Jet algorithm: e+e- gen-kt (anti-kt) with R = " << R << endl;
   cout << "Min jet energy: " << Emin_frac << " * E_beam = " 
        << Emin_frac * em * 0.5 << " GeV" << endl;
