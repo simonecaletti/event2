@@ -1,0 +1,32 @@
+# Build artifacts
+*.o
+*.a
+build/
+lib/libevent2.a
+
+# Executables
+examples/*/zg_spectrum
+examples/*/analysis
+
+# Output data files (keep directory structure)
+examples/*/output/*.dat
+!examples/*/output/.gitkeep
+
+# Fortran compiled modules
+*.mod
+
+# Editor and IDE files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
