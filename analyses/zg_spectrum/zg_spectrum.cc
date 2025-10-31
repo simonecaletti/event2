@@ -10,6 +10,7 @@
 #include "event2.h"
 #include "SimpleHist.hh"
 #include "AverageAndError.hh"
+#include "IOUtils.hh"
 #include <fastjet/ClusterSequence.hh>
 #include <fastjet/contrib/SoftDrop.hh>
 
@@ -29,6 +30,7 @@ double Emin_frac = 0.8;   // Min jet energy as fraction of beam energy
 double beta_sd = 0.0;     // SoftDrop beta parameter (beta=0 is mMDT)
 double zcut = 0.1;        // SoftDrop z_cut threshold
 double R0 = 1.0;          // Angular normalization for SoftDrop
+string outpath = ".";  // Output directory path
 string outfile = "zg_spectrum.dat";
 string outfile_cf = "zg_spectrum_CF.dat";
 string outfile_ca = "zg_spectrum_CA.dat";
@@ -158,48 +160,60 @@ void write_header(ofstream &fout, const string &description) {
 //----------------------------------------------------------------------
 // Write output
 void write_output() {
+  // Create output directory if it doesn't exist
+  if (outpath != "." && !IOUtils::create_directory(outpath)) {
+    cerr << "Cannot create output directory, aborting" << endl;
+    return;
+  }
+  
+  // Construct full output paths
+  string fullpath = outpath + "/" + outfile;
+  string fullpath_cf = outpath + "/" + outfile_cf;
+  string fullpath_ca = outpath + "/" + outfile_ca;
+  string fullpath_tr = outpath + "/" + outfile_tr;
+  
   // Write total NLO z_g spectrum
   {
-    ofstream fout(outfile);
+    ofstream fout(fullpath);
     write_header(fout, "Total NLO contribution");
     fout << "# z_g spectrum (NLO only, jets with substructure):" << endl;
     fout << "# " << endl;
     zg_nlo.output(fout);
     fout.close();
-    cout << "Total NLO results written to " << outfile << endl;
+    cout << "Total NLO results written to " << fullpath << endl;
   }
   
   // Write CF contribution
   {
-    ofstream fout(outfile_cf);
+    ofstream fout(fullpath_cf);
     write_header(fout, "CF color factor contribution (CF = 4/3)");
     fout << "# z_g spectrum - CF contribution:" << endl;
     fout << "# " << endl;
     zg_cf.output(fout);
     fout.close();
-    cout << "CF contribution written to " << outfile_cf << endl;
+    cout << "CF contribution written to " << fullpath_cf << endl;
   }
   
   // Write CA contribution
   {
-    ofstream fout(outfile_ca);
+    ofstream fout(fullpath_ca);
     write_header(fout, "CA color factor contribution (CA = 3)");
     fout << "# z_g spectrum - CA contribution:" << endl;
     fout << "# " << endl;
     zg_ca.output(fout);
     fout.close();
-    cout << "CA contribution written to " << outfile_ca << endl;
+    cout << "CA contribution written to " << fullpath_ca << endl;
   }
   
   // Write TR*nf contribution
   {
-    ofstream fout(outfile_tr);
+    ofstream fout(fullpath_tr);
     write_header(fout, "TR*nf color factor contribution (TR*nf = nf/2)");
     fout << "# z_g spectrum - TR*nf contribution:" << endl;
     fout << "# " << endl;
     zg_tr.output(fout);
     fout.close();
-    cout << "TR*nf contribution written to " << outfile_tr << endl;
+    cout << "TR*nf contribution written to " << fullpath_tr << endl;
   }
 }
 
@@ -226,14 +240,11 @@ int main(int argc, char** argv) {
     } else if (arg == "-Eminfrac" && i+1 < argc) {
       Emin_frac = atof(argv[++i]);
     } else if (arg == "-out" && i+1 < argc) {
-      outfile = argv[++i];
-      // Auto-generate color decomposition filenames
-      size_t pos = outfile.find_last_of(".");
-      string base = (pos == string::npos) ? outfile : outfile.substr(0, pos);
-      string ext = (pos == string::npos) ? "" : outfile.substr(pos);
-      outfile_cf = base + "_CF" + ext;
-      outfile_ca = base + "_CA" + ext;
-      outfile_tr = base + "_TR" + ext;
+      outpath = argv[++i];
+      // Remove trailing slash if present
+      if (!outpath.empty() && outpath[outpath.length()-1] == '/') {
+        outpath = outpath.substr(0, outpath.length()-1);
+      }
     } else if (arg == "-h" || arg == "--help") {
       cout << "Usage: " << argv[0] << " [options]" << endl;
       cout << "Options:" << endl;
@@ -243,7 +254,7 @@ int main(int argc, char** argv) {
       cout << "  -beta <beta>    SoftDrop beta parameter (default: 0.0)" << endl;
       cout << "  -zcut <zcut>    SoftDrop z_cut threshold (default: 0.1)" << endl;
       cout << "  -Eminfrac <f>   Min jet energy as fraction of beam (default: 0.8)" << endl;
-      cout << "  -out <file>     Output file (default: zg_spectrum.dat)" << endl;
+      cout << "  -out <path>     Output directory path (default: .)" << endl;
       cout << "  -h, --help      Show this help message" << endl;
       return 0;
     }
@@ -266,7 +277,9 @@ int main(int argc, char** argv) {
        << Emin_frac * em * 0.5 << " GeV" << endl;
   cout << "SoftDrop: beta = " << beta_sd << ", z_cut = " << zcut
        << ", R0 = " << R0 << endl;
-  cout << "Output: " << outfile << endl;
+  cout << "Output directory: " << outpath << endl;
+  cout << "Output files: " << outfile << ", " << outfile_cf << ", " 
+       << outfile_ca << ", " << outfile_tr << endl;
   cout << "========================================" << endl;
 
   // Run EVENT2 with default parameters
