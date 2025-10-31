@@ -222,7 +222,7 @@ void write_output() {
 // Main program
 int main(int argc, char** argv) {
   // Set up command-line argument parser
-  int nf = 5;
+  int nf = 5;  // Number of active flavors
   CLIUtils::ArgumentParser parser(argv[0], "Compute NLO z_g spectrum with color factor decomposition");
   
   parser.add_option("-nev", nev, "Number of events", 100000);
@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
   cout << "z_g Spectrum Analysis" << endl;
   cout << "========================================" << endl;
   cout << "Events: " << nev << endl;
-  cout << "sqrt(s) = " << em << " GeV" <<id write_output() { endl;
+  cout << "sqrt(s) = " << em << " GeV" << endl;
   cout << "Jet algorithm: e+e- gen-kt (anti-kt) with R = " << R << endl;
   cout << "Min jet energy: " << Emin_frac << " * E_beam = " 
        << Emin_frac * em * 0.5 << " GeV" << endl;
