@@ -1,4 +1,4 @@
-# Makefile for z_g spectrum analysis with EVENT2 and FastJet
+# Makefile for theta_g spectrum analysis with EVENT2 and FastJet
 
 # Base name for the Fortran event generator
 BASENAME = event2_03-stripped
@@ -30,7 +30,7 @@ FFLAGS = -O3 -std=legacy -w
 LDFLAGS = -L$(LIB_DIR) -levent2 -lgfortran -lm
 
 # Main target
-all: zg_spectrum
+all: thetag_spectrum
 
 # Build the Fortran library
 $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
@@ -40,20 +40,20 @@ $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
 	ar cru $(LIB_DIR)/libevent2.a $(BUILD_DIR)/$(BASENAME).o
 	ranlib $(LIB_DIR)/libevent2.a
 
-# Build z_g spectrum analysis
+# Build theta_g spectrum analysis
 # Note: contrib library must come BEFORE main fastjet libraries
-zg_spectrum: zg_spectrum.o $(LIB_DIR)/libevent2.a
-	$(CXX) zg_spectrum.o $(LDFLAGS) -lfastjetcontribfragile $(FASTJET_LIBS) -o zg_spectrum
+thetag_spectrum: thetag_spectrum.o $(LIB_DIR)/libevent2.a
+	$(CXX) thetag_spectrum.o $(LDFLAGS) -lfastjetcontribfragile $(FASTJET_LIBS) -o thetag_spectrum
 
-zg_spectrum.o: zg_spectrum.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h $(CPP_DIR)/IOUtils.hh $(CPP_DIR)/CLIUtils.hh
-	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c zg_spectrum.cc
+thetag_spectrum.o: thetag_spectrum.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h $(CPP_DIR)/IOUtils.hh $(CPP_DIR)/CLIUtils.hh
+	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c thetag_spectrum.cc
 
 # Clean targets
 clean:
 	rm -f *.o
 
 distclean: clean
-	rm -f zg_spectrum
+	rm -f thetag_spectrum
 
 # Clean everything including library
 cleanall: distclean
@@ -63,16 +63,16 @@ cleanall: distclean
 # Help
 help:
 	@echo "Available targets:"
-	@echo "  all          - Build zg_spectrum (default)"
-	@echo "  zg_spectrum  - Build z_g spectrum analysis"
-	@echo "  clean        - Remove object files"
-	@echo "  distclean    - Remove executable"
-	@echo "  cleanall     - Remove all generated files including library"
-	@echo "  help         - Show this help message"
+	@echo "  all             - Build thetag_spectrum (default)"
+	@echo "  thetag_spectrum - Build theta_g spectrum analysis"
+	@echo "  clean           - Remove object files"
+	@echo "  distclean       - Remove executable"
+	@echo "  cleanall        - Remove all generated files including library"
+	@echo "  help            - Show this help message"
 	@echo ""
 	@echo "Usage examples:"
 	@echo "  make"
-	@echo "  make zg_spectrum"
-	@echo "  ./zg_spectrum -nev 100000 -sqrts 91.19 -zcut 0.1 -out output/results.dat"
+	@echo "  make thetag_spectrum"
+	@echo "  ./thetag_spectrum -nev 100000 -sqrts 91.19 -zcut 0.1 -out output"
 
 .PHONY: all clean distclean cleanall help
