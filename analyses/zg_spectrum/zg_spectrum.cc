@@ -16,12 +16,7 @@
 using namespace std;
 using namespace fastjet;
 
-// Access to EVENT2 color factor decomposition
-extern "C" {
-  extern struct {
-    double cfsub, casub, tfsub, ggsub, qqsub, qpsub;
-  } subcom_;
-}
+
 
 // Global variables
 int nev;
@@ -115,10 +110,10 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     zg_nlo.add_entry(zg_value, weight);
     
     // Get color factor decomposition from EVENT2
-    // These are the fractional contributions: CF*cfsub + CA*casub + TR*nf*tfsub = 1
-    double cf_frac = subcom_.cfsub;
-    double ca_frac = subcom_.casub;
-    double tr_frac = subcom_.tfsub;
+    // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
+    double cf_frac = subcom_.CFsub;
+    double ca_frac = subcom_.CAsub;
+    double tr_frac = subcom_.TFsub;
     
     // Fill color-decomposed histograms
     zg_cf.add_entry(zg_value, weight * cf_frac);
