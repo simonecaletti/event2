@@ -38,13 +38,13 @@ string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo(0.0, 0.5, 50);     // LO z_g spectrum
-SimpleHist thetag_nlo(0.0, 0.5, 50);    // NLO z_g spectrum (total)
+SimpleHist thetag_lo(0.0, 1.0, 50);     // LO z_g spectrum
+SimpleHist thetag_nlo(0.0, 1.0, 50);    // NLO z_g spectrum (total)
 
 // Color factor decomposition histograms
-SimpleHist thetag_cf(0.0, 0.5, 50);     // CF contribution
-SimpleHist thetag_ca(0.0, 0.5, 50);     // CA contribution
-SimpleHist thetag_tr(0.0, 0.5, 50);     // TR*nf contribution
+SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
+SimpleHist thetag_ca(0.0, 1.0, 50);     // CA contribution
+SimpleHist thetag_tr(0.0, 1.0, 50);     // TR*nf contribution
 
 // Cross sections (using AverageAndError for proper error tracking)
 AverageAndError sigma_lo;
@@ -110,6 +110,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     // Extract z_g (groomed momentum sharing)
     // double zg_value     = groomed_jet.structure_of<contrib::SoftDrop>().symmetry();
     double thetag_value = groomed_jet.structure_of<contrib::SoftDrop>().delta_R();
+    // cout << "current theta_g value = " << thetag_value << endl;
 
     // Fill histogram (NLO contribution)
     thetag_nlo.add_entry(thetag_value, weight);
