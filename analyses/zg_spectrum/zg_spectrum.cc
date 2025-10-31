@@ -1,5 +1,6 @@
 // Compute the NLO spectrum for z_g (groomed momentum sharing)
 // using SoftDrop jet grooming on the leading jet (highest pt)
+// with separate contributions from CF, CA, and TR*nf color factors
 
 #include <iostream>
 #include <fstream>
@@ -15,6 +16,13 @@
 using namespace std;
 using namespace fastjet;
 
+// Access to EVENT2 color factor decomposition
+extern "C" {
+  extern struct {
+    double cfsub, casub, tfsub, ggsub, qqsub, qpsub;
+  } subcom_;
+}
+
 // Global variables
 int nev;
 double em;
@@ -27,14 +35,25 @@ double beta_sd = 0.0;     // SoftDrop beta parameter (beta=0 is mMDT)
 double zcut = 0.1;        // SoftDrop z_cut threshold
 double R0 = 1.0;          // Angular normalization for SoftDrop
 string outfile = "zg_spectrum.dat";
+string outfile_cf = "zg_spectrum_CF.dat";
+string outfile_ca = "zg_spectrum_CA.dat";
+string outfile_tr = "zg_spectrum_TR.dat";
 
 // Histograms
 SimpleHist zg_lo(0.0, 0.5, 50);     // LO z_g spectrum
-SimpleHist zg_nlo(0.0, 0.5, 50);    // NLO z_g spectrum
+SimpleHist zg_nlo(0.0, 0.5, 50);    // NLO z_g spectrum (total)
+
+// Color factor decomposition histograms
+SimpleHist zg_cf(0.0, 0.5, 50);     // CF contribution
+SimpleHist zg_ca(0.0, 0.5, 50);     // CA contribution
+SimpleHist zg_tr(0.0, 0.5, 50);     // TR*nf contribution
 
 // Cross sections (using AverageAndError for proper error tracking)
 AverageAndError sigma_born;
 AverageAndError sigma_nlo;
+AverageAndError sigma_cf;
+AverageAndError sigma_ca;
+AverageAndError sigma_tr;
 
 // Jet definition and groomer
 JetDefinition jet_def;
@@ -94,15 +113,30 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     
     // Fill histogram (NLO contribution)
     zg_nlo.add_entry(zg_value, weight);
+    
+    // Get color factor decomposition from EVENT2
+    // These are the fractional contributions: CF*cfsub + CA*casub + TR*nf*tfsub = 1
+    double cf_frac = subcom_.cfsub;
+    double ca_frac = subcom_.casub;
+    double tr_frac = subcom_.tfsub;
+    
+    // Fill color-decomposed histograms
+    zg_cf.add_entry(zg_value, weight * cf_frac);
+    zg_ca.add_entry(zg_value, weight * ca_frac);
+    zg_tr.add_entry(zg_value, weight * tr_frac);
+    
+    // Accumulate color-decomposed cross sections
+    sigma_cf.add_entry(weight * cf_frac);
+    sigma_ca.add_entry(weight * ca_frac);
+    sigma_tr.add_entry(weight * tr_frac);
   }
 }
 
 //----------------------------------------------------------------------
-// Write output
-void write_output() {
-  ofstream fout(outfile);
-  
+// Write header to output file
+void write_header(ofstream &fout, const string &description) {
   fout << "# z_g spectrum for leading jet with SoftDrop grooming" << endl;
+  fout << "# " << description << endl;
   fout << "# " << endl;
   fout << "# Event2 parameters:" << endl;
   fout << "#   nev = " << iev << endl;
@@ -119,13 +153,59 @@ void write_output() {
   fout << "#   sigma_born = " << sigma_born.sum() << " +- " << sigma_born.error_on_sum() << " nb" << endl;
   fout << "#   sigma_nlo  = " << sigma_nlo.sum() << " +- " << sigma_nlo.error_on_sum() << " nb" << endl;
   fout << "# " << endl;
-  fout << "# z_g spectrum (NLO only, jets with substructure):" << endl;
+  fout << "# Color factor decomposition:" << endl;
+  fout << "#   sigma_CF   = " << sigma_cf.sum() << " +- " << sigma_cf.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_CA   = " << sigma_ca.sum() << " +- " << sigma_ca.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_TR*nf = " << sigma_tr.sum() << " +- " << sigma_tr.error_on_sum() << " nb" << endl;
   fout << "# " << endl;
+}
+
+//----------------------------------------------------------------------
+// Write output
+void write_output() {
+  // Write total NLO z_g spectrum
+  {
+    ofstream fout(outfile);
+    write_header(fout, "Total NLO contribution");
+    fout << "# z_g spectrum (NLO only, jets with substructure):" << endl;
+    fout << "# " << endl;
+    zg_nlo.output(fout);
+    fout.close();
+    cout << "Total NLO results written to " << outfile << endl;
+  }
   
-  zg_nlo.output(fout);
+  // Write CF contribution
+  {
+    ofstream fout(outfile_cf);
+    write_header(fout, "CF color factor contribution (CF = 4/3)");
+    fout << "# z_g spectrum - CF contribution:" << endl;
+    fout << "# " << endl;
+    zg_cf.output(fout);
+    fout.close();
+    cout << "CF contribution written to " << outfile_cf << endl;
+  }
   
-  fout.close();
-  cout << "Results written to " << outfile << endl;
+  // Write CA contribution
+  {
+    ofstream fout(outfile_ca);
+    write_header(fout, "CA color factor contribution (CA = 3)");
+    fout << "# z_g spectrum - CA contribution:" << endl;
+    fout << "# " << endl;
+    zg_ca.output(fout);
+    fout.close();
+    cout << "CA contribution written to " << outfile_ca << endl;
+  }
+  
+  // Write TR*nf contribution
+  {
+    ofstream fout(outfile_tr);
+    write_header(fout, "TR*nf color factor contribution (TR*nf = nf/2)");
+    fout << "# z_g spectrum - TR*nf contribution:" << endl;
+    fout << "# " << endl;
+    zg_tr.output(fout);
+    fout.close();
+    cout << "TR*nf contribution written to " << outfile_tr << endl;
+  }
 }
 
 //----------------------------------------------------------------------
@@ -152,6 +232,13 @@ int main(int argc, char** argv) {
       Emin_frac = atof(argv[++i]);
     } else if (arg == "-out" && i+1 < argc) {
       outfile = argv[++i];
+      // Auto-generate color decomposition filenames
+      size_t pos = outfile.find_last_of(".");
+      string base = (pos == string::npos) ? outfile : outfile.substr(0, pos);
+      string ext = (pos == string::npos) ? "" : outfile.substr(pos);
+      outfile_cf = base + "_CF" + ext;
+      outfile_ca = base + "_CA" + ext;
+      outfile_tr = base + "_TR" + ext;
     } else if (arg == "-h" || arg == "--help") {
       cout << "Usage: " << argv[0] << " [options]" << endl;
       cout << "Options:" << endl;
@@ -201,6 +288,15 @@ int main(int argc, char** argv) {
        << sigma_born.error_on_sum() << " nb" << endl;
   cout << "  NLO cross-section:  " << sigma_nlo.sum() << " +- " 
        << sigma_nlo.error_on_sum() << " nb" << endl;
+  cout << endl;
+  cout << "  Color decomposition:" << endl;
+  cout << "    CF contribution:   " << sigma_cf.sum() << " +- " 
+       << sigma_cf.error_on_sum() << " nb" << endl;
+  cout << "    CA contribution:   " << sigma_ca.sum() << " +- " 
+       << sigma_ca.error_on_sum() << " nb" << endl;
+  cout << "    TR*nf contribution: " << sigma_tr.sum() << " +- " 
+       << sigma_tr.error_on_sum() << " nb" << endl;
+  cout << endl;
   cout << "  z_g histogram entries: " << zg_nlo.total_entries() << endl;
   cout << "  z_g histogram integral: " << zg_nlo.integral() << " +- " 
        << zg_nlo.integral_error() << " nb" << endl;
