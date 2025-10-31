@@ -8,8 +8,8 @@ CXX = g++
 FC = gfortran
 
 # FastJet configuration
-FASTJET_CONFIG = fastjet-config
-FASTJET_PREFIX = ../../../fastjet
+# First try system installation, then fall back to local installation
+FASTJET_CONFIG = $(shell which fastjet-config 2>/dev/null || echo "../../../fastjet/bin/fastjet-config")
 
 # Project directories
 SRC_DIR = ../../src
@@ -18,9 +18,9 @@ FORTRAN_DIR = $(SRC_DIR)/fortran
 LIB_DIR = ../../lib
 BUILD_DIR = ../../build
 
-# Check if fastjet-config is available
-FASTJET_CXX = $(shell $(FASTJET_PREFIX)/bin/$(FASTJET_CONFIG) --cxxflags 2>/dev/null || echo "-I$(FASTJET_PREFIX)/include")
-FASTJET_LIBS = -L$(FASTJET_PREFIX)/lib -Wl,-rpath,$(FASTJET_PREFIX)/lib -lfastjetcontribfragile $(shell $(FASTJET_PREFIX)/bin/$(FASTJET_CONFIG) --libs --plugins 2>/dev/null || echo "-L$(FASTJET_PREFIX)/lib -lfastjettools -lfastjet -lfastjetplugins -lsiscone_spherical -lsiscone -lm")
+# Check if fastjet-config is available and get flags
+FASTJET_CXX = $(shell $(FASTJET_CONFIG) --cxxflags 2>/dev/null || echo "")
+FASTJET_LIBS = $(shell $(FASTJET_CONFIG) --libs --plugins 2>/dev/null || echo "")
 
 # Compiler flags
 CXXFLAGS = -O2 -Wall -I$(CPP_DIR)
@@ -41,8 +41,9 @@ $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
 	ranlib $(LIB_DIR)/libevent2.a
 
 # Build z_g spectrum analysis
+# Note: contrib library must come BEFORE main fastjet libraries
 zg_spectrum: zg_spectrum.o $(LIB_DIR)/libevent2.a
-	$(CXX) zg_spectrum.o $(LDFLAGS) $(FASTJET_LIBS) -o zg_spectrum
+	$(CXX) zg_spectrum.o $(LDFLAGS) -lfastjetcontribfragile $(FASTJET_LIBS) -o zg_spectrum
 
 zg_spectrum.o: zg_spectrum.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h
 	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c zg_spectrum.cc

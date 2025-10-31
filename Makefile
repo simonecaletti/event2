@@ -1,16 +1,11 @@
 # Top-level Makefile for EVENT2 project
 
-# Default target
-all: lib analyses
+# Default target - build everything
+all: analyses
 
-# Build the Fortran library
-lib:
-	@echo "Building EVENT2 Fortran library..."
-	@$(MAKE) -C analyses/zg_spectrum $(LIB_DIR)/libevent2.a
-
-# Build all analyses
+# Build all analyses (they will build the library as needed)
 analyses:
-	@echo "Building analyses..."
+	@echo "Building EVENT2 analyses..."
 	@$(MAKE) -C analyses/zg_spectrum
 
 # Build specific analysis
@@ -40,8 +35,7 @@ help:
 	@echo "===================================="
 	@echo ""
 	@echo "Available targets:"
-	@echo "  all          - Build library and all analyses (default)"
-	@echo "  lib          - Build the EVENT2 Fortran library"
+	@echo "  all          - Build all analyses (default)"
 	@echo "  analyses     - Build all analyses"
 	@echo "  zg_spectrum  - Build z_g spectrum analysis"
 	@echo "  clean        - Remove object files"
@@ -49,15 +43,20 @@ help:
 	@echo "  cleanall     - Remove all generated files including library"
 	@echo "  help         - Show this help message"
 	@echo ""
+	@echo "Quick start:"
+	@echo "  make                        # Build everything"
+	@echo "  cd analyses/zg_spectrum     # Go to analysis"
+	@echo "  ./zg_spectrum --help        # Run analysis"
+	@echo ""
 	@echo "Documentation:"
 	@echo "  See doc/OVERVIEW.md for comprehensive guide"
 	@echo "  See doc/examples/README_zg_spectrum.md for analysis usage"
 	@echo ""
 	@echo "Directory structure:"
 	@echo "  src/         - Source code (C++ headers and Fortran)"
-	@echo "  lib/         - Compiled libraries"
+	@echo "  lib/         - Compiled libraries (generated)"
 	@echo "  analyses/    - Analysis programs"
 	@echo "  doc/         - Documentation"
-	@echo "  build/       - Build artifacts"
+	@echo "  build/       - Build artifacts (generated)"
 
-.PHONY: all lib analyses zg_spectrum clean distclean cleanall help
+.PHONY: all analyses zg_spectrum clean distclean cleanall help
