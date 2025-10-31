@@ -3,14 +3,26 @@
 Custom version of the EVENT2 Monte Carlo program written by M. Seymour.
 Modifications implemented on top of the C++ interface written by G. Soyez (last edit 2014-09-26).
 
+## Requirements
+
+### Build Dependencies
+
+- **C++ compiler** (g++ or clang++)
+- **Fortran compiler** (gfortran)
+- **FastJet** (version 3.x or later)
+  - Website: http://fastjet.fr/
+  - The Makefile will automatically detect FastJet via `fastjet-config` in your PATH
+  - Alternatively, you can install FastJet locally at `../../fastjet/` relative to the project root
+- **FastJet Contrib** (fjcontrib)
+  - Required for jet substructure tools (e.g., SoftDrop)
+  - Website: https://fastjet.hepforge.org/contrib/
+  - Must be compiled with the same FastJet installation
+
 ## Quick Start
 
 ```bash
 # Build everything
 make
-
-# Or build just the library
-make lib
 
 # Run the z_g spectrum analysis
 cd analyses/zg_spectrum
