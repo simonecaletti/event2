@@ -24,9 +24,6 @@ int nev;
 double em;
 unsigned int iev = 0;
 // Analysis parameters
-double R = 0.4;           // Jet radius
-double pt_min = 5.0;      // Minimum jet pt in GeV
-int n_jets_min = 2;       // Minimum number of jets required
 string outpath = ".";     // Output directory path
 string outfile = "example_results.dat";
 
