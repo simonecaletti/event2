@@ -93,11 +93,8 @@ inline double iterate_thrust_axis(int N, double p[7][4], double nx, double ny, d
 //----------------------------------------------------------------------
 // Compute thrust for 4 particles using iterative algorithm
 //----------------------------------------------------------------------
-inline douburn 1.0 - T;}le compute_thrust_4particles(double p[7][4]) {
+inline double compute_thrust_4particles(double p[7][4]) {
   // Compute total momentum magnitude
-  double p_total = 0.0;
-  for (int i = 0; i < 4; i++) {
-    double px = p[i][1];
     double py = p[i][2];
     double pz = p[i][3];
     p_total += std::sqrt(px*px + py*py + pz*pz);
