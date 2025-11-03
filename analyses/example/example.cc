@@ -1,8 +1,5 @@
 // Compute the LO and NLO total cross sections for 2jet production
-// This is a simple example analysis that demonstrates how to:
-// 1. Separate Born (LO) and NLO contributions
-// 2. Apply basic jet cuts
-// 3. Compute color factor decomposition
+// This is a simple example analysis reproducing the results described in ../../doc/event2.pdf
 
 #include <iostream>
 #include <fstream>
@@ -14,7 +11,7 @@
 #include "IOUtils.hh"
 #include "CLIUtils.hh"
 #include <fastjet/ClusterSequence.hh>
-#include "thrust2.hh"
+#include "thrust.hh"  // works with thrust2.hh as well
 
 using namespace std;
 using namespace fastjet;
