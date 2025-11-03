@@ -1,0 +1,33 @@
+#!/usr/bin/gnuplot
+
+# Gnuplot script for theta_g spectrum
+
+# Set terminal and output
+set terminal pdfcairo enhanced color font 'Arial,12' size 6,4.5
+set output 'thetag_LO_beta0.pdf'
+
+# Set normalization
+sigma_born = 0.043896
+
+# Set plot style
+set style line 1 lc rgb '#0060ad' lt 1 lw 2 pt 7 ps 0.8
+
+# Labels and title
+set xlabel 'θ_g'
+set ylabel 'θ_g/σ_0 dσ/dθ_g'
+set title 'θ_g spectrum (LO) - SoftDrop (zcut=0.1, beta=1) groomed leading jet'
+
+# Grid
+set grid
+
+# Key/legend
+set key top right
+
+# Plot the data using bin centers (column 2) and bin values (column 4)
+# with error bars (column 5)
+plot '../output_beta0/thetag_LO.dat' using 2:(2*4/sigma_born):5 with yerrorbars ls 1 title 'LO', \
+     '' using 2:(2*4/sigma_born) with lines ls 1 notitle
+
+# Display on screen (comment out if running in batch mode)
+# set terminal qt
+# replot
