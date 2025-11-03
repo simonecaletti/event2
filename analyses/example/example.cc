@@ -138,7 +138,7 @@ void write_output() {
   fout << "# Thrust average: " << endl;
   fout << "# " << endl;
   fout << "Average 1-Thrust (Born): C/A = " << thrust_lo.sum()/sigma_lo.sum() << endl;
-  fout << "Average 1-Thrust (NLO only): D/A = " thrust_nlo.sum()/sigma_lo.sum() << endl;
+  fout << "Average 1-Thrust (NLO only): D/A = " << thrust_nlo.sum()/sigma_lo.sum() << endl;
 
   fout.close();
 
