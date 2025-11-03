@@ -24,9 +24,9 @@ Modifications implemented on top of the C++ interface written by G. Soyez (last 
 # Build everything
 make
 
-# Run the z_g spectrum analysis
-cd analyses/zg_spectrum
-./zg_spectrum -nev 100000 -sqrts 91.19 -zcut 0.1 -out output/results.dat
+# Run the example analysis
+cd analyses/example 
+./example -nev 500000 -out output
 ```
 
 ## Project Structure
