@@ -24,10 +24,13 @@ double em;
 unsigned int iev = 0;
 
 // Analysis parameters
-double R = 0.4;           // Jet radius
 double Emin_frac = 0.0;   // Min jet energy as fraction of beam energy
 double beta_sd = 1.0;     // SoftDrop beta parameter (beta=0 is mMDT)
 double zcut = 0.1;        // SoftDrop z_cut threshold
+
+// alphaS/2/pi - multiply NLO correction by this
+double alphaS_over_2_pi = 0.018789808917197;
+
 string outpath = ".";  // Output directory path
 string outfile_lo = "thetag_spectrum_LO.dat";
 string outfile_nlo = "thetag_spectrum_NLO.dat"; // LO + NLO ?
@@ -45,11 +48,15 @@ SimpleHist thetag_ca(0.0, 1.0, 50);     // CA contribution
 SimpleHist thetag_tr(0.0, 1.0, 50);     // TR*nf contribution
 
 // Cross sections
-AverageAndError sigma_lo;
-AverageAndError sigma_nlo;
+AverageAndError sigma_born;
 AverageAndError sigma_cf;
 AverageAndError sigma_ca;
 AverageAndError sigma_tr;
+
+// DBG
+int n1 = 0;
+int n2 = 0;
+int n3 = 0;
 
 // Jet definition and groomer
 JetDefinition jet_def;
@@ -74,19 +81,26 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     event[i] = PseudoJet(p[i][0], p[i][1], p[i][2], p[i][3]); // better to be explicit
   }
 
+  // compute Born total cross section
+  if (NA == 0) {
+      sigma_born.add_entry(weight);
+
+      return;
+  }
+
   // LO level contribution for JSS observables
   // starts at NA == 1 with 3 particles
-  if (NA == 1 && N == 3) {
-    sigma_lo.add_entry(weight);
+  if (NA == 1) {
+    n1 ++;
 
-    // Cluster jets
+    // Cluster jets (exclusive 2-jet clustering)
     ClusterSequence cs(event, jet_def);
-    vector<PseudoJet> jets = sorted_by_pt(cs.inclusive_jets());
+    vector<PseudoJet> jets = sorted_by_pt(cs.exclusive_jets(2));
 
-    // Require at least one
-    if (jets.empty()) return;
+    // Require exactly 2 jets
+    if (jets.size() != 2) return;
 
-    // Select leaing jet
+    // Select leading jet
     const PseudoJet &leading_jet = jets[0];
 
     // Apply SoftDrop and measure thetag
@@ -94,27 +108,29 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     if( leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
+        //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
-        thetag_lo.add_entry(thetag_value, weight);
+        thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
+    }
+    else {
+        n2 ++;
     }
 
     return;
   }
 
-
   // NLO contribution for JSS observables
   // is NA=2
-  if (NA == 2) {
-      sigma_nlo.add_entry(weight);
+  else if (NA == 2) {
 
-      // Cluster jets
+      // Cluster jets (exclusive 2-jet clustering)
       ClusterSequence cs(event, jet_def);
-      vector<PseudoJet> jets = sorted_by_pt(cs.inclusive_jets());
+      vector<PseudoJet> jets = sorted_by_pt(cs.exclusive_jets(2));
 
-      // Require at least one
-      if (jets.empty()) return;
+      // Require exactly 2 jets
+      if (jets.size() != 2) return;
 
-      // Select leaing jet
+      // Select leading jet
       const PseudoJet &leading_jet = jets[0];
 
       // Apply SoftDrop and measure thetag
@@ -123,7 +139,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
           // extract thetag value
           double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
           // fill the histogram
-          thetag_nlo.add_entry(thetag_value, weight);
+          thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
       }
 
       return;
@@ -160,15 +176,14 @@ void write_header(ofstream &fout, const string &description) {
   fout << "#   sqrt(s) = " << em << " GeV" << endl;
   fout << "# " << endl;
   fout << "# Analysis parameters:" << endl;
-  fout << "#   Jet algorithm: e+e- generalized kt with R = " << R << endl;
+  fout << "#   Jet algorithm: e+e- kt (exclusive clustering)" << endl;
   // fout << "#   Min jet energy: " << Emin_frac << " * E_beam" << endl;
   fout << "#   SoftDrop beta = " << beta_sd << endl;
   fout << "#   SoftDrop z_cut = " << zcut << endl;
   //fout << "#   SoftDrop R0 = " << R0 << endl;
   fout << "# " << endl;
   fout << "# Cross sections:" << endl;
-  fout << "#   sigma_lo = " << sigma_lo.sum() << " +- " << sigma_lo.error_on_sum() << " nb" << endl;
-  fout << "#   sigma_nlo  = " << sigma_nlo.sum() << " +- " << sigma_nlo.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_born 2jet = " << sigma_born.sum() << " +- " << sigma_born.error_on_sum() << " nb" << endl;
   fout << "# " << endl;
   fout << "# Color factor decomposition:" << endl;
   fout << "#   sigma_CF   = " << sigma_cf.sum() << " +- " << sigma_cf.error_on_sum() << " nb" << endl;
@@ -258,7 +273,6 @@ int main(int argc, char** argv) {
 
   parser.add_option("-nev", nev, "Number of events", 100000);
   parser.add_option("-sqrts", em, "Center-of-mass energy in GeV", 91.19);
-  parser.add_option("-R", R, "Jet radius", 0.4);
   parser.add_option("-beta", beta_sd, "SoftDrop beta parameter", 1.0);
   parser.add_option("-zcut", zcut, "SoftDrop z_cut threshold", 0.1);
   // parser.add_option("-Eminfrac", Emin_frac, "Min jet energy as fraction of beam", 0.8);
@@ -272,8 +286,8 @@ int main(int argc, char** argv) {
   // Remove trailing slash from output path if present
   outpath = IOUtils::remove_trailing_slash(outpath);
 
-  // Initialize jet definition (e+e- generalized kt with p=-1 gives anti-kt)
-  jet_def = JetDefinition(ee_genkt_algorithm, R, -1.0);
+  // Initialize jet definition (e+e- kt algorithm for exclusive clustering)
+  jet_def = JetDefinition(ee_kt_algorithm);
 
   // Reinitialize SoftDrop with potentially updated parameters
   sd = contrib::SoftDrop(beta_sd, zcut);
@@ -284,7 +298,7 @@ int main(int argc, char** argv) {
   cout << "========================================" << endl;
   cout << "Events: " << nev << endl;
   cout << "sqrt(s) = " << em << " GeV" << endl;
-  cout << "Jet algorithm: e+e- gen-kt (anti-kt) with R = " << R << endl;
+  cout << "Jet algorithm: e+e- kt (exclusive clustering)" << endl;
   // cout << "Min jet energy: " << Emin_frac << " * E_beam = "
   //     << Emin_frac * em * 0.5 << " GeV" << endl;
   cout << "SoftDrop: beta = " << beta_sd << ", z_cut = " << zcut << endl;
@@ -303,10 +317,8 @@ int main(int argc, char** argv) {
   cout << endl;
   cout << "Summary:" << endl;
   cout << "  Processed events: " << iev << endl;
-  cout << "  Born cross-section: " << sigma_lo.sum() << " +- "
-       << sigma_lo.error_on_sum() << " nb" << endl;
-  cout << "  NLO cross-section:  " << sigma_nlo.sum() << " +- "
-       << sigma_nlo.error_on_sum() << " nb" << endl;
+  cout << "  Born 2jet cross-section: " << sigma_born.sum() << " +- "
+       << sigma_born.error_on_sum() << " nb" << endl;
   cout << endl;
   cout << "  Color decomposition:" << endl;
   cout << "    CF contribution:   " << sigma_cf.sum() << " +- "
@@ -316,9 +328,14 @@ int main(int argc, char** argv) {
   cout << "    TR*nf contribution: " << sigma_tr.sum() << " +- "
        << sigma_tr.error_on_sum() << " nb" << endl;
   cout << endl;
-  cout << "  theta_g histogram entries: " << thetag_nlo.total_entries() << endl;
-  cout << "  theta_g histogram integral: " << thetag_nlo.integral() << " +- "
-       << thetag_nlo.integral_error() << " nb" << endl;
+  //cout << "  theta_g histogram entries: " << thetag_nlo.total_entries() << endl;
+  cout << "  LO theta_g histogram integral: " << thetag_lo.integral() << " +- "
+       << thetag_lo.integral_error() << " nb" << endl;
+  cout << endl;
+  cout << "DEBUGGING:" << endl;
+  cout << " LO (NA=1 && N=3) events produced: " << n1 << endl;
+  cout << " No substructure found in " << n2 << " LO events" << endl;
+  cout << " Fraction of no substructure LO events: " << (double)n2/n1 << endl;
 
   return 0;
 }
