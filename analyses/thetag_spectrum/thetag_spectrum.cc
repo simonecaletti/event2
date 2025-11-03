@@ -32,15 +32,19 @@ double zcut = 0.1;        // SoftDrop z_cut threshold
 double alphaS_over_2_pi = 0.018789808917197;
 
 string outpath = ".";  // Output directory path
-string outfile_lo = "thetag_spectrum_LO.dat";
+string outfile_lo_lead = "thetag_lead_LO.dat";
+string outfile_lo_sub  = "thetag_sub_LO.dat";
+string outfile_lo      = "thetag_LO.dat";
 string outfile_nlo = "thetag_spectrum_NLO.dat"; // LO + NLO ?
 string outfile_cf = "thetag_spectrum_CF.dat";
 string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo(0.0, 1.0, 50);     // LO JADE thetag
-SimpleHist thetag_nlo(0.0, 1.0, 50);    // NLO JADE thetag
+SimpleHist thetag_lo_lead(0.0, 1.0, 50);     // LO JADE thetag from leading jet
+SimpleHist thetag_lo_sub(0.0, 1.0, 50);      // same but subleading jet
+SimpleHist thetag_lo(0.0, 1.0, 50);          // sum of leading and subleading
+SimpleHist thetag_nlo(0.0, 1.0, 50);         // NLO JADE thetag
 
 // Color factor decomposition histograms
 SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
@@ -102,14 +106,25 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
 
     // Select leading jet
     const PseudoJet &leading_jet = jets[0];
+    const PseudoJet &subleading_jet = jets[1];
 
-    // Apply SoftDrop and measure thetag
-    PseudoJet leading_jet_sd = sd(leading_jet);
+    // Apply SoftDrop and measure thetag to both
+    PseudoJet leading_jet_sd    = sd(leading_jet);
+    PseudoJet subleading_jet_sd = sd(subleading_jet);
     if( leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
+        thetag_lo_lead.add_entry(thetag_value, alphaS_over_2_pi*weight);
+        thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
+    }
+    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+        // extract thetag value
+        double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
+        //cout << "thetag = " << thetag_value << endl;
+        // fill the histogram
+        thetag_lo_sub.add_entry(thetag_value, alphaS_over_2_pi*weight);
         thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
     }
     else {
@@ -119,6 +134,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     return;
   }
 
+  /*
   // NLO contribution for JSS observables
   // is NA=2
   else if (NA == 2) {
@@ -145,7 +161,6 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
       return;
   }
 
-   /*
     // Get color factor decomposition from EVENT2
     // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
     double cf_frac = subcom_.CFsub;
@@ -202,13 +217,33 @@ void write_output() {
   }
 
   // Construct full output paths
+  string fullpath_lo_lead = outpath + "/" + outfile_lo_lead;
+  string fullpath_lo_sub = outpath + "/" + outfile_lo_sub;
   string fullpath_lo = outpath + "/" + outfile_lo;
-  string fullpath_nlo = outpath + "/" + outfile_nlo;
-  string fullpath_cf = outpath + "/" + outfile_cf;
-  string fullpath_ca = outpath + "/" + outfile_ca;
-  string fullpath_tr = outpath + "/" + outfile_tr;
 
-  // Write total LO thetag spectrum
+  // Write total LO thetag leading jet distrib
+  {
+    ofstream fout(fullpath_lo_lead);
+    write_header(fout, "Total LO leading jet contribution");
+    fout << "# LO thetag spectrum (leading):" << endl;
+    fout << "# " << endl;
+    thetag_lo.output(fout);
+    fout.close();
+    cout << "Total leading jet LO results written to " << fullpath_lo_lead << endl;
+  }
+
+  // Write total LO thetag subleading jet distrib
+  {
+    ofstream fout(fullpath_lo_sub);
+    write_header(fout, "Total LO subleading jet contribution");
+    fout << "# LO thetag spectrum (subleading):" << endl;
+    fout << "# " << endl;
+    thetag_lo.output(fout);
+    fout.close();
+    cout << "Total subleading jet LO results written to " << fullpath_lo_sub << endl;
+  }
+
+  // Write total LO thetag spectrum (leading + subleading)
   {
     ofstream fout(fullpath_lo);
     write_header(fout, "Total LO contribution");
@@ -219,49 +254,6 @@ void write_output() {
     cout << "Total LO results written to " << fullpath_lo << endl;
   }
 
-  // Write total NLO thetag spectrum
-  {
-    ofstream fout(fullpath_nlo);
-    write_header(fout, "Total NLO contribution");
-    fout << "# NLO thetag spectrum:" << endl;
-    fout << "# " << endl;
-    thetag_nlo.output(fout);
-    fout.close();
-    cout << "Total NLO results written to " << fullpath_nlo << endl;
-  }
-
-  // Write CF contribution
-  {
-    ofstream fout(fullpath_cf);
-    write_header(fout, "CF color factor contribution (CF = 4/3)");
-    fout << "# theta_g spectrum - CF contribution:" << endl;
-    fout << "# " << endl;
-    thetag_cf.output(fout);
-    fout.close();
-    cout << "CF contribution written to " << fullpath_cf << endl;
-  }
-
-  // Write CA contribution
-  {
-    ofstream fout(fullpath_ca);
-    write_header(fout, "CA color factor contribution (CA = 3)");
-    fout << "# theta_g spectrum - CA contribution:" << endl;
-    fout << "# " << endl;
-    thetag_ca.output(fout);
-    fout.close();
-    cout << "CA contribution written to " << fullpath_ca << endl;
-  }
-
-  // Write TR*nf contribution
-  {
-    ofstream fout(fullpath_tr);
-    write_header(fout, "TR*nf color factor contribution (TR*nf = nf/2)");
-    fout << "# theta_g spectrum - TR*nf contribution:" << endl;
-    fout << "# " << endl;
-    thetag_tr.output(fout);
-    fout.close();
-    cout << "TR*nf contribution written to " << fullpath_tr << endl;
-  }
 }
 
 //----------------------------------------------------------------------
@@ -303,8 +295,7 @@ int main(int argc, char** argv) {
   //     << Emin_frac * em * 0.5 << " GeV" << endl;
   cout << "SoftDrop: beta = " << beta_sd << ", z_cut = " << zcut << endl;
   cout << "Output directory: " << outpath << endl;
-  cout << "Output files: " << outfile_lo << ", " << outfile_nlo << ", " << outfile_cf << ", "
-       << outfile_ca << ", " << outfile_tr << endl;
+  cout << "Output files: " << outfile_lo_lead << ", " << outfile_lo_sub << ", " << outfile_lo << endl;
   cout << "========================================" << endl;
 
   // Run EVENT2 with default parameters
