@@ -22,6 +22,10 @@
 //   - 3 particles: Analytical maximum over candidate axes
 //   - 4 particles: Iterative algorithm with multiple starting points
 //
+// Author:
+//   - Simone Caletti, 31/10/2025
+//     (simone.caletti@unito.it)
+//
 // Reference:
 //   E. Farhi, Phys. Rev. Lett. 39 (1977) 1587
 //----------------------------------------------------------------------

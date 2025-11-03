@@ -1,5 +1,9 @@
 // Compute the LO and NLO total cross sections for 2jet production
 // This is a simple example analysis reproducing the results described in ../../doc/event2.pdf
+//
+// Author:
+//   - Simone Caletti, 31/10/2025
+//     (simone.caletti@unito.it)
 
 #include <iostream>
 #include <fstream>

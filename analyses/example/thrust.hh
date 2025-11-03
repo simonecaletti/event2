@@ -30,6 +30,11 @@
 // Data layout (NNLOJET convention):
 //   p[i][0] = px, p[i][1] = py, p[i][2] = pz, p[i][3] = E
 //
+//  Author:
+//    - Simone Caletti, 31/10/2025
+//      (simone.caletti@unito.it)
+//
+//
 // VERIFICATION: This is a direct translation of NNLOJET's set_Taxis
 // subroutine from Observables.f90. The algorithm is correct for massless
 // particles but may fail for massive ones.
