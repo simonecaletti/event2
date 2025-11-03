@@ -49,9 +49,11 @@ event2/
 ├── lib/                         # Compiled libraries (generated)
 │   └── libevent2.a
 ├── analyses/                    # Analysis programs
-│   └── zg_spectrum/            # z_g spectrum analysis
-│       ├── zg_spectrum.cc
-│       ├── Makefile
+│   └── example/                 # example analysis (to be compared with doc/event2.pdf results)
+│       ├── example.cc
+│       ├── Makefile 
+│       ├── thrust.hh            # Analysis specific library 
+│       ├── thrust2.hh 
 │       └── output/
 └── build/                       # Build artifacts (generated)
 ```
