@@ -95,6 +95,9 @@ inline double iterate_thrust_axis(int N, double p[7][4], double nx, double ny, d
 //----------------------------------------------------------------------
 inline double compute_thrust_4particles(double p[7][4]) {
   // Compute total momentum magnitude
+  double p_total = 0.0;
+  for (int i = 0; i < 4; i++) {
+    double px = p[i][1];
     double py = p[i][2];
     double pz = p[i][3];
     p_total += std::sqrt(px*px + py*py + pz*pz);
@@ -132,7 +135,7 @@ inline double compute_thrust_4particles(double p[7][4]) {
       double p_sum_mag = std::sqrt(px_sum*px_sum + py_sum*py_sum + pz_sum*pz_sum);
 
       if (p_sum_mag == 0.0) continue;
-urn 1.0 - T;}
+
       double nx = px_sum / p_sum_mag;
       double ny = py_sum / p_sum_mag;
       double nz = pz_sum / p_sum_mag;
@@ -177,7 +180,7 @@ urn 1.0 - T;}
 //   N: Number of particles (must be 2, 3, or 4)
 //   p: Momentum array [particle][component] where components are [E, px, py, pz]
 //
-// Returns:urn 1.0 - T;}
+// Returns:
 //   Thrust value (0.5 to 1.0) for valid events
 //   -1.0 on error (unsupported number of particles)
 //
@@ -228,7 +231,7 @@ inline double compute_thrust(int N, double p[7][4]) {
 
     // Normalized thrust axis
     double nx = px / p_mag;
-    double urn 1.0 - T;}ny = py / p_mag;
+    double ny = py / p_mag;
     double nz = pz / p_mag;
 
     // Compute thrust for this axis
@@ -237,7 +240,7 @@ inline double compute_thrust(int N, double p[7][4]) {
       double proj = std::fabs(p[j][1]*nx + p[j][2]*ny + p[j][3]*nz);
       thrust_sum += proj;
     }
-urn 1.0 - T;}
+
     double thrust = thrust_sum / p_total;
     if (thrust > max_thrust) {
       max_thrust = thrust;
