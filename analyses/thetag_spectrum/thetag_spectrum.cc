@@ -18,8 +18,6 @@
 using namespace std;
 using namespace fastjet;
 
-
-
 // Global variables
 int nev;
 double em;
@@ -27,26 +25,26 @@ unsigned int iev = 0;
 
 // Analysis parameters
 double R = 0.4;           // Jet radius
-double Emin_frac = 0.8;   // Min jet energy as fraction of beam energy
-double beta_sd = 0.0;     // SoftDrop beta parameter (beta=0 is mMDT)
+double Emin_frac = 0.0;   // Min jet energy as fraction of beam energy
+double beta_sd = 1.0;     // SoftDrop beta parameter (beta=0 is mMDT)
 double zcut = 0.1;        // SoftDrop z_cut threshold
-double R0 = 1.0;          // Angular normalization for SoftDrop
 string outpath = ".";  // Output directory path
-string outfile = "thetag_spectrum.dat";
+string outfile_lo = "thetag_spectrum_LO.dat";
+string outfile_nlo = "thetag_spectrum_NLO.dat"; // LO + NLO ?
 string outfile_cf = "thetag_spectrum_CF.dat";
 string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo(0.0, 1.0, 50);     // LO z_g spectrum
-SimpleHist thetag_nlo(0.0, 1.0, 50);    // NLO z_g spectrum (total)
+SimpleHist thetag_lo(0.0, 1.0, 50);     // LO JADE thetag
+SimpleHist thetag_nlo(0.0, 1.0, 50);    // NLO JADE thetag
 
 // Color factor decomposition histograms
 SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
 SimpleHist thetag_ca(0.0, 1.0, 50);     // CA contribution
 SimpleHist thetag_tr(0.0, 1.0, 50);     // TR*nf contribution
 
-// Cross sections (using AverageAndError for proper error tracking)
+// Cross sections
 AverageAndError sigma_lo;
 AverageAndError sigma_nlo;
 AverageAndError sigma_cf;
@@ -55,7 +53,7 @@ AverageAndError sigma_tr;
 
 // Jet definition and groomer
 JetDefinition jet_def;
-contrib::SoftDrop sd(beta_sd, zcut, R0);
+contrib::SoftDrop sd(beta_sd, zcut);
 
 //----------------------------------------------------------------------
 // User analysis function
@@ -69,52 +67,69 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     return;
   }
 
-  // LO level contribution for JSS observables
-  // starts at NA == 1
-  if (NA == 1) {
-    sigma_lo.add_entry(weight);
-    return;
-  }
-
-  // Only process NLO real emissions (NA=2)
-  if (NA != 2) return;
-
   // Convert EVENT2 momenta to FastJet format
   vector<PseudoJet> event(N);
   for (int i = 0; i < N; i++) {
-    event[i] = p[i];
+    //event[i] = p[i];
+    event[i] = PseudoJet(p[i][0], p[i][1], p[i][2], p[i][3]); // better to be explicit
   }
 
-  // Cluster jets
-  ClusterSequence cs(event, jet_def);
-  vector<PseudoJet> jets = sorted_by_pt(cs.inclusive_jets());
+  // LO level contribution for JSS observables
+  // starts at NA == 1 with 3 particles
+  if (NA == 1 && N == 3) {
+    sigma_lo.add_entry(weight);
 
-  // Require at least one jet
-  if (jets.empty()) return;
+    // Cluster jets
+    ClusterSequence cs(event, jet_def);
+    vector<PseudoJet> jets = sorted_by_pt(cs.inclusive_jets());
 
-  // Select leading jet (highest pt)
-  const PseudoJet &leading_jet = jets[0];
+    // Require at least one
+    if (jets.empty()) return;
 
-  // Apply energy threshold
-  //double Emin = em * 0.5 * Emin_frac;
-  //if (leading_jet.E() < Emin) return;
+    // Select leaing jet
+    const PseudoJet &leading_jet = jets[0];
 
-  // Accumulate NLO cross section
-  sigma_nlo.add_entry(weight);
+    // Apply SoftDrop and measure thetag
+    PseudoJet leading_jet_sd = sd(leading_jet);
+    if( leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+        // extract thetag value
+        double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
+        // fill the histogram
+        thetag_lo.add_entry(thetag_value, weight);
+    }
 
-  // Apply SoftDrop grooming
-  PseudoJet groomed_jet = sd(leading_jet);
+    return;
+  }
 
-  // Check if grooming found substructure
-  if (groomed_jet.structure_of<contrib::SoftDrop>().has_substructure()) {
-    // Extract z_g (groomed momentum sharing)
-    // double zg_value     = groomed_jet.structure_of<contrib::SoftDrop>().symmetry();
-    double thetag_value = groomed_jet.structure_of<contrib::SoftDrop>().delta_R();
-    // cout << "current theta_g value = " << thetag_value << endl;
 
-    // Fill histogram (NLO contribution)
-    thetag_nlo.add_entry(thetag_value, weight);
+  // NLO contribution for JSS observables
+  // is NA=2
+  if (NA == 2) {
+      sigma_nlo.add_entry(weight);
 
+      // Cluster jets
+      ClusterSequence cs(event, jet_def);
+      vector<PseudoJet> jets = sorted_by_pt(cs.inclusive_jets());
+
+      // Require at least one
+      if (jets.empty()) return;
+
+      // Select leaing jet
+      const PseudoJet &leading_jet = jets[0];
+
+      // Apply SoftDrop and measure thetag
+      PseudoJet leading_jet_sd = sd(leading_jet);
+      if( leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+          // extract thetag value
+          double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
+          // fill the histogram
+          thetag_nlo.add_entry(thetag_value, weight);
+      }
+
+      return;
+  }
+
+   /*
     // Get color factor decomposition from EVENT2
     // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
     double cf_frac = subcom_.CFsub;
@@ -131,6 +146,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     sigma_ca.add_entry(weight * ca_frac);
     sigma_tr.add_entry(weight * tr_frac);
   }
+  */
 }
 
 //----------------------------------------------------------------------
@@ -148,7 +164,7 @@ void write_header(ofstream &fout, const string &description) {
   // fout << "#   Min jet energy: " << Emin_frac << " * E_beam" << endl;
   fout << "#   SoftDrop beta = " << beta_sd << endl;
   fout << "#   SoftDrop z_cut = " << zcut << endl;
-  fout << "#   SoftDrop R0 = " << R0 << endl;
+  //fout << "#   SoftDrop R0 = " << R0 << endl;
   fout << "# " << endl;
   fout << "# Cross sections:" << endl;
   fout << "#   sigma_lo = " << sigma_lo.sum() << " +- " << sigma_lo.error_on_sum() << " nb" << endl;
@@ -171,20 +187,32 @@ void write_output() {
   }
 
   // Construct full output paths
-  string fullpath = outpath + "/" + outfile;
+  string fullpath_lo = outpath + "/" + outfile_lo;
+  string fullpath_nlo = outpath + "/" + outfile_nlo;
   string fullpath_cf = outpath + "/" + outfile_cf;
   string fullpath_ca = outpath + "/" + outfile_ca;
   string fullpath_tr = outpath + "/" + outfile_tr;
 
-  // Write total NLO z_g spectrum
+  // Write total LO thetag spectrum
   {
-    ofstream fout(fullpath);
+    ofstream fout(fullpath_lo);
+    write_header(fout, "Total LO contribution");
+    fout << "# LO thetag spectrum:" << endl;
+    fout << "# " << endl;
+    thetag_lo.output(fout);
+    fout.close();
+    cout << "Total LO results written to " << fullpath_lo << endl;
+  }
+
+  // Write total NLO thetag spectrum
+  {
+    ofstream fout(fullpath_nlo);
     write_header(fout, "Total NLO contribution");
-    fout << "# theta_g spectrum (NLO only, jets with substructure):" << endl;
+    fout << "# NLO thetag spectrum:" << endl;
     fout << "# " << endl;
     thetag_nlo.output(fout);
     fout.close();
-    cout << "Total NLO results written to " << fullpath << endl;
+    cout << "Total NLO results written to " << fullpath_nlo << endl;
   }
 
   // Write CF contribution
@@ -231,7 +259,7 @@ int main(int argc, char** argv) {
   parser.add_option("-nev", nev, "Number of events", 100000);
   parser.add_option("-sqrts", em, "Center-of-mass energy in GeV", 91.19);
   parser.add_option("-R", R, "Jet radius", 0.4);
-  parser.add_option("-beta", beta_sd, "SoftDrop beta parameter", 0.0);
+  parser.add_option("-beta", beta_sd, "SoftDrop beta parameter", 1.0);
   parser.add_option("-zcut", zcut, "SoftDrop z_cut threshold", 0.1);
   // parser.add_option("-Eminfrac", Emin_frac, "Min jet energy as fraction of beam", 0.8);
   parser.add_option("-out", outpath, "Output directory path", string("."));
@@ -248,7 +276,7 @@ int main(int argc, char** argv) {
   jet_def = JetDefinition(ee_genkt_algorithm, R, -1.0);
 
   // Reinitialize SoftDrop with potentially updated parameters
-  sd = contrib::SoftDrop(beta_sd, zcut, R0);
+  sd = contrib::SoftDrop(beta_sd, zcut);
 
   // Print configuration
   cout << "========================================" << endl;
@@ -259,10 +287,9 @@ int main(int argc, char** argv) {
   cout << "Jet algorithm: e+e- gen-kt (anti-kt) with R = " << R << endl;
   // cout << "Min jet energy: " << Emin_frac << " * E_beam = "
   //     << Emin_frac * em * 0.5 << " GeV" << endl;
-  cout << "SoftDrop: beta = " << beta_sd << ", z_cut = " << zcut
-       << ", R0 = " << R0 << endl;
+  cout << "SoftDrop: beta = " << beta_sd << ", z_cut = " << zcut << endl;
   cout << "Output directory: " << outpath << endl;
-  cout << "Output files: " << outfile << ", " << outfile_cf << ", "
+  cout << "Output files: " << outfile_lo << ", " << outfile_nlo << ", " << outfile_cf << ", "
        << outfile_ca << ", " << outfile_tr << endl;
   cout << "========================================" << endl;
 
