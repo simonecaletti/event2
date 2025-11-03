@@ -130,7 +130,7 @@ void write_output() {
   //fout << "sigma_total   = " << sigma_lo.sum() + alphaS_over_2_pi*sigma_nlo.sum() << " nb" << endl;
   fout << endl;
 
-  // Write Thrust results (Born level only - NLO/NNLO have unphysical particles)
+  // Write Thrust results
   fout << "# " << endl;
   fout << "# Thrust average: " << endl;
   fout << "# " << endl;
@@ -195,9 +195,6 @@ int main(int argc, char** argv) {
   cout << "  Thrust LO: C/A = " << thrust_lo.sum()/sigma_lo.sum() << endl;
   cout << "  Thrust NLO: D/A = " << thrust_nlo.sum()/sigma_lo.sum() << endl;
   cout << endl;
-  //cout << "Note: Thrust computed only for Born-level events." << endl;
-  //cout << "      NLO/NNLO events contain unphysical particles (dipole subtraction)." << endl;
-  //cout << endl;
 
   cout << "========================================" << endl;
 
