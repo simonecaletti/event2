@@ -30,25 +30,26 @@ public:
   }
 
   /// Add an entry to the histogram
+  /// Directly stores differential cross section (weight / bin_width)
   /// \param x       value to histogram
   /// \param weight  weight of the entry
   void add_entry(double x, double weight = 1.0) {
     int bin = get_bin(x);
     if (bin >= 0 && bin < (int)_nbins) {
-      _bins[bin].add_entry(weight);
+      _bins[bin].add_entry(weight / _bin_width);
     }
   }
 
-  /// Get bin content (sum of weights)
-  double bin_content(unsigned int i) const {
+  /// Get bin area (differential cross section * bin_width)
+  double bin_area(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return _bins[i].sum();
+    return _bins[i].sum() * _bin_width;
   }
 
-  /// Get bin error (statistical)
-  double bin_error(unsigned int i) const {
+  /// Get error on bin area
+  double bin_area_error(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return const_cast<AverageAndError&>(_bins[i]).error_on_sum();
+    return const_cast<AverageAndError&>(_bins[i]).error_on_sum() * _bin_width;
   }
 
   /// Get number of entries in bin
@@ -75,16 +76,16 @@ public:
     return _xmin + (i + 1) * _bin_width;
   }
 
-  /// Get differential cross section (content / bin_width)
+  /// Get differential cross section (stored directly in bins)
   double bin_diff_xsec(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return _bins[i].sum() / _bin_width;
+    return _bins[i].sum();
   }
 
   /// Get error on differential cross section
   double bin_diff_xsec_error(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return const_cast<AverageAndError&>(_bins[i]).error_on_sum() / _bin_width;
+    return const_cast<AverageAndError&>(_bins[i]).error_on_sum();
   }
 
   /// Get number of bins
@@ -99,11 +100,11 @@ public:
     return total;
   }
 
-  /// Get integral (sum of all bin contents multiplied by bin width)
+  /// Get integral (sum of all bin areas)
   double integral() const {
     double total = 0.0;
     for (unsigned int i = 0; i < _nbins; i++) {
-      total += _bins[i].sum() * _bin_width;
+      total += bin_area(i);
     }
     return total;
   }
@@ -112,8 +113,8 @@ public:
   double integral_error() const {
     double total_err2 = 0.0;
     for (unsigned int i = 0; i < _nbins; i++) {
-      double err = const_cast<AverageAndError&>(_bins[i]).error_on_sum();
-      total_err2 += (err * _bin_width) * (err * _bin_width);
+      double err = bin_area_error(i);
+      total_err2 += err * err;
     }
     return std::sqrt(total_err2);
   }
