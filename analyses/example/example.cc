@@ -81,6 +81,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
   }
 
   else if (NA == 2) {
+      n_nnlo_events ++;
       //cout << "NA = 2 and N = " << N << endl;
       double T = compute_one_minus_thrust(N, p);
       //cout << "Event with NA=2, N=4:" << endl;
@@ -123,22 +124,21 @@ void write_output() {
   fout << "#   NLO events generated: " << n_nlo_events << endl;
   fout << "#   NNLO events generated: " << n_nnlo_events << endl;
   fout << "# " << endl;
-  fout << "# Cross sections (in nb):" << endl;
+  fout << "# Total cross sections: " << endl;
   fout << "# " << endl;
 
   // Write main results
-  fout << "sigma_LO (A)     = " << sigma_lo.sum() << " +- " << sigma_lo.error_on_sum() << " nb" << endl;
-  fout << "sigma_NLO/sigma_NLO (B/A)     = " << sigma_nlo.sum()/sigma_lo.sum() << " +- " << sigma_nlo.error_on_sum() << " nb" << endl;
-  fout << "sigma_total   = " << sigma_lo.sum() + alphaS_over_2_pi*sigma_nlo.sum() << " nb" << endl;
+  fout << "sigma_LO: A     = " << sigma_lo.sum() << " +- " << sigma_lo.error_on_sum() << " nb" << endl;
+  fout << "sigma_NLO: B/A     = " << sigma_nlo.sum()/sigma_lo.sum() << endl;
+  //fout << "sigma_total   = " << sigma_lo.sum() + alphaS_over_2_pi*sigma_nlo.sum() << " nb" << endl;
   fout << endl;
 
   // Write Thrust results (Born level only - NLO/NNLO have unphysical particles)
   fout << "# " << endl;
-  fout << "# Thrust (computed only for Born-level events):" << endl;
+  fout << "# Thrust average: " << endl;
   fout << "# " << endl;
-  fout << "Average 1-Thrust (Born) = " << thrust_lo.sum()/sigma_lo.sum() << " +- "
-       << sqrt(pow(thrust_lo.error_on_sum()/sigma_lo.sum(), 2) +
-               pow(thrust_lo.sum()*sigma_lo.error_on_sum()/(sigma_lo.sum()*sigma_lo.sum()), 2)) << endl;
+  fout << "Average 1-Thrust (Born): C/A = " << thrust_lo.sum()/sigma_lo.sum() << endl;
+  fout << "Average 1-Thrust (NLO only): D/A = " thrust_nlo.sum()/sigma_lo.sum() << endl;
 
   fout.close();
 
@@ -189,14 +189,14 @@ int main(int argc, char** argv) {
   cout << "========================================" << endl;
   cout << "Processed events: " << iev << endl;
   cout << endl;
-  cout << "Cross sections:" << endl;
-  cout << "  sigma_LO (A) = " << sigma_lo.sum() << " +- "
+  cout << "Total cross section:" << endl;
+  cout << "  sigma_LO: A = " << sigma_lo.sum() << " +- "
        << sigma_lo.error_on_sum() << " nb" << endl;
-  cout << "  sigma_NLO (B/A) = " << sigma_nlo.sum()/sigma_lo.sum() << endl;
+  cout << "  sigma_NLO:  B/A = " << sigma_nlo.sum()/sigma_lo.sum() << endl;
   //cout << "  sigma_total = " << sigma_lo.sum() + alphaS_over_2_pi*sigma_lo.sum() << " nb" << endl;
-  cout << "Thrust average (Born level only):" << endl;
-  cout << "  Thrust LO (C/A) = " << thrust_lo.sum()/sigma_lo.sum() << endl;
-  cout << "  Thrust NLO (D/A) = " << thrust_nlo.sum()/sigma_lo.sum() << endl;
+  cout << "Thrust average:" << endl;
+  cout << "  Thrust LO: C/A = " << thrust_lo.sum()/sigma_lo.sum() << endl;
+  cout << "  Thrust NLO: D/A = " << thrust_nlo.sum()/sigma_lo.sum() << endl;
   cout << endl;
   //cout << "Note: Thrust computed only for Born-level events." << endl;
   //cout << "      NLO/NNLO events contain unphysical particles (dipole subtraction)." << endl;
