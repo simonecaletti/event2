@@ -99,11 +99,11 @@ public:
     return total;
   }
 
-  /// Get integral (sum of all bin contents)
+  /// Get integral (sum of all bin contents multiplied by bin width)
   double integral() const {
     double total = 0.0;
     for (unsigned int i = 0; i < _nbins; i++) {
-      total += _bins[i].sum();
+      total += _bins[i].sum() * _bin_width;
     }
     return total;
   }
@@ -113,7 +113,7 @@ public:
     double total_err2 = 0.0;
     for (unsigned int i = 0; i < _nbins; i++) {
       double err = const_cast<AverageAndError&>(_bins[i]).error_on_sum();
-      total_err2 += err * err;
+      total_err2 += (err * _bin_width) * (err * _bin_width);
     }
     return std::sqrt(total_err2);
   }
