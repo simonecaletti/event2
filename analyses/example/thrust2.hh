@@ -38,7 +38,7 @@ double compute_thrust(int N, double p[7][4]);
 inline double compute_thrust_for_axis(int N, double p[7][4], double nx, double ny, double nz, double p_total) {
   double thrust_sum = 0.0;
   for (int i = 0; i < N; i++) {
-    double proj = std::fabs(p[i][1]*nx + p[i][2]*ny + p[i][3]*nz);
+    double proj = std::fabs(p[i][0]*nx + p[i][1]*ny + p[i][2]*nz);
     thrust_sum += proj;
   }
   return thrust_sum / p_total;
@@ -58,11 +58,11 @@ inline double iterate_thrust_axis(int N, double p[7][4], double nx, double ny, d
     double new_nx = 0.0, new_ny = 0.0, new_nz = 0.0;
 
     for (int i = 0; i < N; i++) {
-      double dot = p[i][1]*nx + p[i][2]*ny + p[i][3]*nz;
+      double dot = p[i][0]*nx + p[i][1]*ny + p[i][2]*nz;
       double sign = (dot >= 0) ? 1.0 : -1.0;
-      new_nx += sign * p[i][1];
-      new_ny += sign * p[i][2];
-      new_nz += sign * p[i][3];
+      new_nx += sign * p[i][0];
+      new_ny += sign * p[i][1];
+      new_nz += sign * p[i][2];
     }
 
     // Normalize
@@ -97,9 +97,9 @@ inline double compute_thrust_4particles(double p[7][4]) {
   // Compute total momentum magnitude
   double p_total = 0.0;
   for (int i = 0; i < 4; i++) {
-    double px = p[i][1];
-    double py = p[i][2];
-    double pz = p[i][3];
+    double px = p[i][0];
+    double py = p[i][1];
+    double pz = p[i][2];
     p_total += std::sqrt(px*px + py*py + pz*pz);
   }
 
@@ -109,9 +109,9 @@ inline double compute_thrust_4particles(double p[7][4]) {
 
   // Try each particle direction as starting point
   for (int i = 0; i < 4; i++) {
-    double px = p[i][1];
-    double py = p[i][2];
-    double pz = p[i][3];
+    double px = p[i][0];
+    double py = p[i][1];
+    double pz = p[i][2];
     double p_mag = std::sqrt(px*px + py*py + pz*pz);
 
     if (p_mag == 0.0) continue;
@@ -129,9 +129,9 @@ inline double compute_thrust_4particles(double p[7][4]) {
   // Try directions along sums of pairs of particles
   for (int i = 0; i < 4; i++) {
     for (int j = i+1; j < 4; j++) {
-      double px_sum = p[i][1] + p[j][1];
-      double py_sum = p[i][2] + p[j][2];
-      double pz_sum = p[i][3] + p[j][3];
+      double px_sum = p[i][0] + p[j][0];
+      double py_sum = p[i][1] + p[j][1];
+      double pz_sum = p[i][2] + p[j][2];
       double p_sum_mag = std::sqrt(px_sum*px_sum + py_sum*py_sum + pz_sum*pz_sum);
 
       if (p_sum_mag == 0.0) continue;
@@ -151,9 +151,9 @@ inline double compute_thrust_4particles(double p[7][4]) {
   for (int i = 0; i < 4; i++) {
     for (int j = i+1; j < 4; j++) {
       for (int k = j+1; k < 4; k++) {
-        double px_sum = p[i][1] + p[j][1] + p[k][1];
-        double py_sum = p[i][2] + p[j][2] + p[k][2];
-        double pz_sum = p[i][3] + p[j][3] + p[k][3];
+        double px_sum = p[i][0] + p[j][0] + p[k][0];
+        double py_sum = p[i][1] + p[j][1] + p[k][1];
+        double pz_sum = p[i][2] + p[j][2] + p[k][2];
         double p_sum_mag = std::sqrt(px_sum*px_sum + py_sum*py_sum + pz_sum*pz_sum);
 
         if (p_sum_mag == 0.0) continue;
@@ -178,8 +178,10 @@ inline double compute_thrust_4particles(double p[7][4]) {
 //
 // Parameters:
 //   N: Number of particles (must be 2, 3, or 4)
-//   p: Momentum array [particle][component] where components are [E, px, py, pz]
+//   p: Momentum array [particle][component] where components are [px, py, pz, E]
+//      (NNLOJET convention)
 //
+// Reference:
 // Returns:
 //   Thrust value (0.5 to 1.0) for valid events
 //   -1.0 on error (unsupported number of particles)
@@ -209,9 +211,9 @@ inline double compute_thrust(int N, double p[7][4]) {
   // For 3 particles: compute total momentum magnitude
   double p_total = 0.0;
   for (int i = 0; i < 3; i++) {
-    double px = p[i][1];
-    double py = p[i][2];
-    double pz = p[i][3];
+    double px = p[i][0];
+    double py = p[i][1];
+    double pz = p[i][2];
     p_total += std::sqrt(px*px + py*py + pz*pz);
   }
 
@@ -222,9 +224,9 @@ inline double compute_thrust(int N, double p[7][4]) {
 
   // Test each particle direction as candidate thrust axis
   for (int i = 0; i < 3; i++) {
-    double px = p[i][1];
-    double py = p[i][2];
-    double pz = p[i][3];
+    double px = p[i][0];
+    double py = p[i][1];
+    double pz = p[i][2];
     double p_mag = std::sqrt(px*px + py*py + pz*pz);
 
     if (p_mag == 0.0) continue;
@@ -237,7 +239,7 @@ inline double compute_thrust(int N, double p[7][4]) {
     // Compute thrust for this axis
     double thrust_sum = 0.0;
     for (int j = 0; j < 3; j++) {
-      double proj = std::fabs(p[j][1]*nx + p[j][2]*ny + p[j][3]*nz);
+      double proj = std::fabs(p[j][0]*nx + p[j][1]*ny + p[j][2]*nz);
       thrust_sum += proj;
     }
 
@@ -251,9 +253,9 @@ inline double compute_thrust(int N, double p[7][4]) {
   for (int i = 0; i < 3; i++) {
     for (int j = i+1; j < 3; j++) {
       // Sum of momenta i and j
-      double px_sum = p[i][1] + p[j][1];
-      double py_sum = p[i][2] + p[j][2];
-      double pz_sum = p[i][3] + p[j][3];
+      double px_sum = p[i][0] + p[j][0];
+      double py_sum = p[i][1] + p[j][1];
+      double pz_sum = p[i][2] + p[j][2];
       double p_sum_mag = std::sqrt(px_sum*px_sum + py_sum*py_sum + pz_sum*pz_sum);
 
       if (p_sum_mag == 0.0) continue;
@@ -265,7 +267,7 @@ inline double compute_thrust(int N, double p[7][4]) {
 
       double thrust_sum = 0.0;
       for (int k = 0; k < 3; k++) {
-        double proj = std::fabs(p[k][1]*nx + p[k][2]*ny + p[k][3]*nz);
+        double proj = std::fabs(p[k][0]*nx + p[k][1]*ny + p[k][2]*nz);
         thrust_sum += proj;
       }
 
@@ -286,7 +288,8 @@ inline double compute_thrust(int N, double p[7][4]) {
 //
 // Parameters:
 //   N: Number of particles (must be 2, 3, or 4)
-//   p: Momentum array [particle][component] where components are [E, px, py, pz]
+//   p: Momentum array [particle][component] where components are [px, py, pz, E]
+//      (NNLOJET convention)
 //
 // Returns:
 //   1 - Thrust value (0.0 to 0.5 for valid events)

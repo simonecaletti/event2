@@ -14,7 +14,7 @@
 #include "IOUtils.hh"
 #include "CLIUtils.hh"
 #include <fastjet/ClusterSequence.hh>
-#include "thrust.hh"
+#include "thrust2.hh"
 
 using namespace std;
 using namespace fastjet;
@@ -78,12 +78,21 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
   }
 
   if (NA == 1) {
+    //cout << "NA = 1 and N = " << N << endl;
     double T = compute_one_minus_thrust(N, p);
     thrust_lo.add_entry(T*weight);
   }
 
   else if (NA == 2) {
+      //cout << "NA = 2 and N = " << N << endl;
       double T = compute_one_minus_thrust(N, p);
+      //cout << "Event with NA=2, N=4:" << endl;
+      //cout << "  p1: (px=" << p[0][0] << ", py=" << p[0][1] << ", pz=" << p[0][2] << ", E=" << p[0][3] << ")" << endl;
+      //cout << "  p2: (px=" << p[1][0] << ", py=" << p[1][1] << ", pz=" << p[1][2] << ", E=" << p[1][3] << ")" << endl;
+      //cout << "  p3: (px=" << p[2][0] << ", py=" << p[2][1] << ", pz=" << p[2][2] << ", E=" << p[2][3] << ")" << endl;
+      //cout << "  p4: (px=" << p[3][0] << ", py=" << p[3][1] << ", pz=" << p[3][2] << ", E=" << p[3][3] << ")" << endl;
+      //cout << "  1 - T = " << T << endl;
+      //cout << "  T = " << compute_thrust(N, p) << endl;
       thrust_nlo.add_entry(T*weight);
   }
 

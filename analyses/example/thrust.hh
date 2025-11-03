@@ -27,8 +27,8 @@
 //   - Thrust T
 //   - 1 - T
 //   - Thrust axis (unit 3-vector)
-// Data layout (unchanged):
-//   p[i][0] = E, p[i][1] = px, p[i][2] = py, p[i][3] = pz
+// Data layout (NNLOJET convention):
+//   p[i][0] = px, p[i][1] = py, p[i][2] = pz, p[i][3] = E
 //
 // VERIFICATION: This is a direct translation of NNLOJET's set_Taxis
 // subroutine from Observables.f90. The algorithm is correct for massless
@@ -52,7 +52,7 @@ inline double compute_thrust_and_axis(int N, double p[7][4],
   // Scalar sum of 3-momenta magnitudes
   double smoms = 0.0;
   for (int i = 0; i < N; ++i) {
-    const double px = p[i][1], py = p[i][2], pz = p[i][3];
+    const double px = p[i][0], py = p[i][1], pz = p[i][2];
     smoms += std::sqrt(px*px + py*py + pz*pz);
   }
   if (smoms == 0.0) return 0.0;
@@ -65,18 +65,18 @@ inline double compute_thrust_and_axis(int N, double p[7][4],
   // Singles: pp(1:4) = p_i, pp5 = |p_i|
   // This matches NNLOJET which uses E_i, relying on E_i = |p_i| for massless particles
   for (int i = 0; i < N; ++i) {
-    const double px = p[i][1], py = p[i][2], pz = p[i][3];
+    const double px = p[i][0], py = p[i][1], pz = p[i][2];
     const double pmag = std::sqrt(px*px + py*py + pz*pz);
-    cand[ncand++] = Cand{ p[i][0], pmag, px, py, pz };
+    cand[ncand++] = Cand{ p[i][3], pmag, px, py, pz };
   }
 
   // Pairs for N==4: only (0+1), (0+2), (0+3), mirroring NNLOJET npar==6 branch
   if (N == 4) {
     for (int j = 1; j < 4; ++j) {
-      const double Es  = p[0][0] + p[j][0];
-      const double pxs = p[0][1] + p[j][1];
-      const double pys = p[0][2] + p[j][2];
-      const double pzs = p[0][3] + p[j][3];
+      const double pxs = p[0][0] + p[j][0];
+      const double pys = p[0][1] + p[j][1];
+      const double pzs = p[0][2] + p[j][2];
+      const double Es  = p[0][3] + p[j][3];
       const double pabs = std::sqrt(pxs*pxs + pys*pys + pzs*pzs);
       cand[ncand++] = Cand{ Es, pabs, pxs, pys, pzs };
     }
