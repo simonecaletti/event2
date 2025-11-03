@@ -30,7 +30,7 @@ FFLAGS = -O3 -std=legacy -w
 LDFLAGS = -L$(LIB_DIR) -levent2 -lgfortran -lm
 
 # Main target
-all: example
+all: example test_thrust
 
 # Build the Fortran library
 $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
@@ -47,12 +47,19 @@ example: example.o $(LIB_DIR)/libevent2.a
 example.o: example.cc thrust.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h $(CPP_DIR)/IOUtils.hh $(CPP_DIR)/CLIUtils.hh
 	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c example.cc
 
+# Build test_thrust
+test_thrust: test_thrust.o
+	$(CXX) test_thrust.o -o test_thrust
+
+test_thrust.o: test_thrust.cc thrust.hh
+	$(CXX) $(CXXFLAGS) -c test_thrust.cc
+
 # Clean targets
 clean:
 	rm -f *.o
 
 distclean: clean
-	rm -f example
+	rm -f example test_thrust
 
 # Clean everything including library
 cleanall: distclean
@@ -62,8 +69,9 @@ cleanall: distclean
 # Help
 help:
 	@echo "Available targets:"
-	@echo "  all          - Build example (default)"
+	@echo "  all          - Build example and test_thrust (default)"
 	@echo "  example      - Build 2jet production cross section analysis"
+	@echo "  test_thrust  - Build thrust computation test program"
 	@echo "  clean        - Remove object files"
 	@echo "  distclean    - Remove executable"
 	@echo "  cleanall     - Remove all generated files including library"
