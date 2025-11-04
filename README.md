@@ -71,24 +71,31 @@ event2/
 For high-statistics runs, EVENT2 supports parallel execution with different random seeds:
 
 ```bash
-# Run 10M events in parallel using 20 jobs
+# 1. Run 10M events in parallel using 20 jobs
 cd scripts
 python3 run_parallel.py ../analyses/thetag_spectrum/thetag_spectrum \
     --total-events 10000000 \
     --njobs 20 \
     --output ../analyses/thetag_spectrum/output/parallel_10M
+
+# 2. Build merge utility (if not already built)
+make
+
+# 3. Merge results
+./merge_parallel_results ../analyses/thetag_spectrum/output/parallel_10M thetag_LO
 ```
 
-See `doc/PARALLEL_EXECUTION.md` for complete guide including:
-- Quick start and usage examples
-- Performance tuning guidelines
+See documentation for complete guides:
+- `doc/PARALLEL_EXECUTION.md` - Parallel execution guide
+- `doc/MERGE_RESULTS.md` - Merging parallel results
+- Quick start, usage examples, and performance tuning
 - How to add seed support to new analyses
-- Result merging strategy
 
 ## Documentation
 
 - See `doc/OVERVIEW.md` for a comprehensive guide to the C++ interface
 - See `doc/PARALLEL_EXECUTION.md` for parallel execution guide
+- See `doc/MERGE_RESULTS.md` for merging parallel results
 - See `doc/examples/README_zg_spectrum.md` for the z_g spectrum analysis
 - See `doc/event2.pdf` for original EVENT2 documentation
 

@@ -76,8 +76,9 @@ public:
   /// \param edges   vector of bin edges (size = nbins + 1)
   ///                must be in ascending order
   SimpleHist(const std::vector<double>& edges)
-    : _edges(edges), _nbins(edges.size() - 1),
+    : _nbins(edges.size() - 1),
       _bins(edges.size() - 1),
+      _edges(edges),
       _uniform_binning(false), _log_binning(false) {
     if (edges.size() < 2) {
       std::cerr << "SimpleHist: need at least 2 edges (1 bin)" << std::endl;
@@ -264,6 +265,93 @@ public:
 
   /// Get vector of bin edges
   const std::vector<double>& edges() const { return _edges; }
+
+  /// Merge another SimpleHist into this one
+  /// Histograms must have compatible binning (same edges)
+  void merge(const SimpleHist& other) {
+    // Check compatibility
+    if (_nbins != other._nbins) {
+      throw std::runtime_error("Cannot merge histograms: different number of bins");
+    }
+    if (std::abs(_xmin - other._xmin) > 1e-10 || std::abs(_xmax - other._xmax) > 1e-10) {
+      throw std::runtime_error("Cannot merge histograms: different x range");
+    }
+    // Check that edges match
+    for (unsigned int i = 0; i <= _nbins; i++) {
+      if (std::abs(_edges[i] - other._edges[i]) > 1e-10) {
+        throw std::runtime_error("Cannot merge histograms: incompatible bin edges");
+      }
+    }
+    
+    // Merge each bin
+    for (unsigned int i = 0; i < _nbins; i++) {
+      _bins[i].merge(other._bins[i]);
+    }
+  }
+
+  /// Serialize histogram to binary stream
+  void serialize(std::ostream& os) const {
+    // Write metadata
+    os.write(reinterpret_cast<const char*>(&_xmin), sizeof(_xmin));
+    os.write(reinterpret_cast<const char*>(&_xmax), sizeof(_xmax));
+    os.write(reinterpret_cast<const char*>(&_nbins), sizeof(_nbins));
+    os.write(reinterpret_cast<const char*>(&_uniform_binning), sizeof(_uniform_binning));
+    os.write(reinterpret_cast<const char*>(&_log_binning), sizeof(_log_binning));
+    
+    // Write edges
+    for (unsigned int i = 0; i <= _nbins; i++) {
+      os.write(reinterpret_cast<const char*>(&_edges[i]), sizeof(_edges[i]));
+    }
+    
+    // Write bin data
+    for (unsigned int i = 0; i < _nbins; i++) {
+      _bins[i].serialize(os);
+    }
+  }
+
+  /// Deserialize histogram from binary stream
+  void deserialize(std::istream& is) {
+    // Read metadata
+    is.read(reinterpret_cast<char*>(&_xmin), sizeof(_xmin));
+    is.read(reinterpret_cast<char*>(&_xmax), sizeof(_xmax));
+    is.read(reinterpret_cast<char*>(&_nbins), sizeof(_nbins));
+    is.read(reinterpret_cast<char*>(&_uniform_binning), sizeof(_uniform_binning));
+    is.read(reinterpret_cast<char*>(&_log_binning), sizeof(_log_binning));
+    
+    // Resize vectors
+    _edges.resize(_nbins + 1);
+    _bins.resize(_nbins);
+    
+    // Read edges
+    for (unsigned int i = 0; i <= _nbins; i++) {
+      is.read(reinterpret_cast<char*>(&_edges[i]), sizeof(_edges[i]));
+    }
+    
+    // Read bin data
+    for (unsigned int i = 0; i < _nbins; i++) {
+      _bins[i].deserialize(is);
+    }
+  }
+
+  /// Write histogram state to text stream (for debugging)
+  void write_state(std::ostream& os, const std::string& hist_name = "histogram") const {
+    os << "HISTOGRAM " << hist_name << std::endl;
+    os << "xmin=" << _xmin << " xmax=" << _xmax << " nbins=" << _nbins << std::endl;
+    os << "uniform_binning=" << _uniform_binning << " log_binning=" << _log_binning << std::endl;
+    
+    // Write edges
+    os << "EDGES";
+    for (unsigned int i = 0; i <= _nbins; i++) {
+      os << " " << _edges[i];
+    }
+    os << std::endl;
+    
+    // Write bin states
+    for (unsigned int i = 0; i < _nbins; i++) {
+      os << "BIN " << i << " ";
+      _bins[i].write_state(os, "");
+    }
+  }
 
 protected:
   /// Find bin index for value x (-1 if underflow, _nbins if overflow)
