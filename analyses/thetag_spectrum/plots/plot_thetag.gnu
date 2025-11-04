@@ -17,6 +17,11 @@ set xlabel 'θ_g'
 set ylabel 'θ_g/σ_0 dσ/dθ_g'
 set title 'θ_g spectrum (LO) - SoftDrop groomed leading jet'
 
+# Log scale
+set logscale y
+set yrange [0.1:1.0]
+set ytics (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
+
 # Grid
 set grid
 
