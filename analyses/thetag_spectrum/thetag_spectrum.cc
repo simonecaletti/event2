@@ -35,16 +35,20 @@ string outpath = ".";  // Output directory path
 string outfile_lo_lead = "thetag_lead_LO.dat";
 string outfile_lo_sub  = "thetag_sub_LO.dat";
 string outfile_lo      = "thetag_LO.dat";
-string outfile_nlo = "thetag_spectrum_NLO.dat"; // LO + NLO ?
+string outfile_nlo_lead = "thetag_lead_NLO.dat"; // NLO only
+string outfile_nlo_sub = "thetag_sub_NLO.dat"; // NLO only
+string outfile_nlo = "thetag_NLO.dat"; // NLO only
 string outfile_cf = "thetag_spectrum_CF.dat";
 string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo_lead(0.08, 1.0, 50);     // LO JADE thetag from leading jet
-SimpleHist thetag_lo_sub(0.08, 1.0, 50);      // same but subleading jet
-SimpleHist thetag_lo(0.08, 1.0, 50);          // sum of leading and subleading
-SimpleHist thetag_nlo(0.0, 1.0, 50);         // NLO JADE thetag
+SimpleHist thetag_lo_lead(0.0, 1.0, 10);     // LO JADE thetag from leading jet
+SimpleHist thetag_lo_sub(0.0, 1.0, 10);      // same but subleading jet
+SimpleHist thetag_lo(0.0, 1.0, 10);          // sum of leading and subleading
+SimpleHist thetag_nlo_lead(0.0, 1.0, 10);         // NLO JADE thetag from leading jet
+SimpleHist thetag_nlo_sub(0.0, 1.0, 10);          // same but subleading
+SimpleHist thetag_nlo(0.0, 1.0, 10);              // sum of leading and subleading
 
 // Color factor decomposition histograms
 SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
@@ -61,6 +65,7 @@ AverageAndError sigma_tr;
 int n1 = 0;
 int n2 = 0;
 int n3 = 0;
+int n4 = 0;
 
 // Jet definition and groomer
 JetDefinition jet_def;
@@ -134,33 +139,49 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
     return;
   }
 
-  /*
-  // NLO contribution for JSS observables
-  // is NA=2
-  else if (NA == 2) {
+  // NLO level contribution for JSS observables
+  // starts at NA == 2 (4 partons or 3 partons and 1 loop)
+  if (NA == 2) {
+    n3 ++;
 
-      // Cluster jets (exclusive 2-jet clustering)
-      ClusterSequence cs(event, jet_def);
-      vector<PseudoJet> jets = sorted_by_pt(cs.exclusive_jets(2));
+    // Cluster jets (exclusive 2-jet clustering)
+    ClusterSequence cs(event, jet_def);
+    vector<PseudoJet> jets = sorted_by_E(cs.exclusive_jets(2));
 
-      // Require exactly 2 jets
-      if (jets.size() != 2) return;
+    // Require exactly 2 jets
+    if (jets.size() != 2) return;
 
-      // Select leading jet
-      const PseudoJet &leading_jet = jets[0];
+    // Select leading jet
+    const PseudoJet &leading_jet = jets[0];
+    const PseudoJet &subleading_jet = jets[1];
 
-      // Apply SoftDrop and measure thetag
-      PseudoJet leading_jet_sd = sd(leading_jet);
-      if( leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
-          // extract thetag value
-          double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
-          // fill the histogram
-          thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
-      }
+    // Apply SoftDrop and measure thetag to both
+    PseudoJet leading_jet_sd    = sd(leading_jet);
+    PseudoJet subleading_jet_sd = sd(subleading_jet);
+    if( leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+        // extract thetag value
+        double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
+        //cout << "thetag = " << thetag_value << endl;
+        // fill the histogram
+        thetag_nlo_lead.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+        thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+    }
+    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+        // extract thetag value
+        double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
+        //cout << "thetag = " << thetag_value << endl;
+        // fill the histogram
+        thetag_nlo_sub.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+        thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+    }
+    else {
+        n4 ++;
+    }
 
-      return;
+    return;
   }
 
+  /*
     // Get color factor decomposition from EVENT2
     // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
     double cf_frac = subcom_.CFsub;
@@ -220,6 +241,9 @@ void write_output() {
   string fullpath_lo_lead = outpath + "/" + outfile_lo_lead;
   string fullpath_lo_sub = outpath + "/" + outfile_lo_sub;
   string fullpath_lo = outpath + "/" + outfile_lo;
+  string fullpath_nlo_lead = outpath + "/" + outfile_nlo_lead;
+  string fullpath_nlo_sub = outpath + "/" + outfile_nlo_sub;
+  string fullpath_nlo = outpath + "/" + outfile_nlo;
 
   // Write total LO thetag leading jet distrib
   {
@@ -252,6 +276,39 @@ void write_output() {
     thetag_lo.output(fout);
     fout.close();
     cout << "Total LO results written to " << fullpath_lo << endl;
+  }
+
+  // Write total NLO thetag leading jet distrib
+  {
+    ofstream fout(fullpath_nlo_lead);
+    write_header(fout, "Total NLO leading jet contribution");
+    fout << "# NLO thetag spectrum (leading):" << endl;
+    fout << "# " << endl;
+    thetag_nlo.output(fout);
+    fout.close();
+    cout << "Total leading jet NLO results written to " << fullpath_nlo_lead << endl;
+  }
+
+  // Write total NLO thetag subleading jet distrib
+  {
+    ofstream fout(fullpath_nlo_sub);
+    write_header(fout, "Total NLO subleading jet contribution");
+    fout << "# NLO thetag spectrum (subleading):" << endl;
+    fout << "# " << endl;
+    thetag_nlo.output(fout);
+    fout.close();
+    cout << "Total subleading jet NLO results written to " << fullpath_nlo_sub << endl;
+  }
+
+  // Write total NLO thetag spectrum (leading + subleading)
+  {
+    ofstream fout(fullpath_nlo);
+    write_header(fout, "Total NLO contribution");
+    fout << "# NLO thetag spectrum:" << endl;
+    fout << "# " << endl;
+    thetag_nlo.output(fout);
+    fout.close();
+    cout << "Total NLO results written to " << fullpath_nlo << endl;
   }
 
 }
@@ -295,7 +352,7 @@ int main(int argc, char** argv) {
   //     << Emin_frac * em * 0.5 << " GeV" << endl;
   cout << "SoftDrop: beta = " << beta_sd << ", z_cut = " << zcut << endl;
   cout << "Output directory: " << outpath << endl;
-  cout << "Output files: " << outfile_lo_lead << ", " << outfile_lo_sub << ", " << outfile_lo << endl;
+  cout << "Output files: " << outfile_lo_lead << ", " << outfile_lo_sub << ", " << outfile_lo << ", " << outfile_nlo_lead << ", " << outfile_nlo_sub << ", " << outfile_nlo << endl;
   cout << "========================================" << endl;
 
   // Run EVENT2 with default parameters
