@@ -251,7 +251,7 @@ void write_output() {
     write_header(fout, "Total LO leading jet contribution");
     fout << "# LO thetag spectrum (leading):" << endl;
     fout << "# " << endl;
-    thetag_lo.output(fout);
+    thetag_lo_lead.output(fout);
     fout.close();
     cout << "Total leading jet LO results written to " << fullpath_lo_lead << endl;
   }
@@ -262,7 +262,7 @@ void write_output() {
     write_header(fout, "Total LO subleading jet contribution");
     fout << "# LO thetag spectrum (subleading):" << endl;
     fout << "# " << endl;
-    thetag_lo.output(fout);
+    thetag_lo_sub.output(fout);
     fout.close();
     cout << "Total subleading jet LO results written to " << fullpath_lo_sub << endl;
   }
@@ -284,7 +284,7 @@ void write_output() {
     write_header(fout, "Total NLO leading jet contribution");
     fout << "# NLO thetag spectrum (leading):" << endl;
     fout << "# " << endl;
-    thetag_nlo.output(fout);
+    thetag_nlo_lead.output(fout);
     fout.close();
     cout << "Total leading jet NLO results written to " << fullpath_nlo_lead << endl;
   }
@@ -295,7 +295,7 @@ void write_output() {
     write_header(fout, "Total NLO subleading jet contribution");
     fout << "# NLO thetag spectrum (subleading):" << endl;
     fout << "# " << endl;
-    thetag_nlo.output(fout);
+    thetag_nlo_sub.output(fout);
     fout.close();
     cout << "Total subleading jet NLO results written to " << fullpath_nlo_sub << endl;
   }
@@ -322,7 +322,7 @@ int main(int argc, char** argv) {
   double cutoff = 0.01;  // mij^2/Q^2 cutoff
   int seed1 = 0;  // Random seed 1 (0 = use default)
   int seed2 = 0;  // Random seed 2 (0 = use default)
-  
+
   CLIUtils::ArgumentParser parser(argv[0], "Compute NLO theta_g spectrum with color factor decomposition");
 
   parser.add_option("-nev", nev, "Number of events", 100000);
