@@ -99,7 +99,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
 
     // Cluster jets (exclusive 2-jet clustering)
     ClusterSequence cs(event, jet_def);
-    vector<PseudoJet> jets = sorted_by_pt(cs.exclusive_jets(2));
+    vector<PseudoJet> jets = sorted_by_E(cs.exclusive_jets(2));
 
     // Require exactly 2 jets
     if (jets.size() != 2) return;
