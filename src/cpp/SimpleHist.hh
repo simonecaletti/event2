@@ -7,26 +7,93 @@
 #include <limits>
 #include <iostream>
 #include <iomanip>
+#include <algorithm>
 #include "AverageAndError.hh"
 
 /// Simple histogram class for differential cross-section calculations
 /// Uses AverageAndError for proper statistical error handling
+/// Supports uniform binning (linear or log), and custom binning
 class SimpleHist {
 public:
-  /// Constructor with uniform binning
+  /// Constructor with uniform linear binning
   /// \param xmin    lower edge of histogram
   /// \param xmax    upper edge of histogram  
   /// \param nbins   number of bins
   SimpleHist(double xmin, double xmax, unsigned int nbins)
     : _xmin(xmin), _xmax(xmax), _nbins(nbins),
-      _bin_width((xmax - xmin) / nbins),
-      _bins(nbins) {
+      _bins(nbins), _edges(nbins + 1),
+      _uniform_binning(true), _log_binning(false) {
     if (xmax <= xmin) {
       std::cerr << "SimpleHist: xmax must be > xmin" << std::endl;
     }
     if (nbins == 0) {
       std::cerr << "SimpleHist: nbins must be > 0" << std::endl;
     }
+    // Create uniform linear edges
+    double bin_width = (xmax - xmin) / nbins;
+    for (unsigned int i = 0; i <= nbins; i++) {
+      _edges[i] = xmin + i * bin_width;
+    }
+  }
+
+  /// Constructor with uniform logarithmic binning
+  /// \param xmin      lower edge of histogram (must be > 0)
+  /// \param xmax      upper edge of histogram
+  /// \param nbins     number of bins
+  /// \param log_bins  if true, use logarithmic spacing
+  SimpleHist(double xmin, double xmax, unsigned int nbins, bool log_bins)
+    : _xmin(xmin), _xmax(xmax), _nbins(nbins),
+      _bins(nbins), _edges(nbins + 1),
+      _uniform_binning(true), _log_binning(log_bins) {
+    if (xmax <= xmin) {
+      std::cerr << "SimpleHist: xmax must be > xmin" << std::endl;
+    }
+    if (nbins == 0) {
+      std::cerr << "SimpleHist: nbins must be > 0" << std::endl;
+    }
+    if (log_bins && xmin <= 0) {
+      std::cerr << "SimpleHist: for log binning, xmin must be > 0" << std::endl;
+    }
+    
+    if (log_bins) {
+      // Create uniform logarithmic edges
+      double log_xmin = std::log(xmin);
+      double log_xmax = std::log(xmax);
+      double log_bin_width = (log_xmax - log_xmin) / nbins;
+      for (unsigned int i = 0; i <= nbins; i++) {
+        _edges[i] = std::exp(log_xmin + i * log_bin_width);
+      }
+    } else {
+      // Create uniform linear edges
+      double bin_width = (xmax - xmin) / nbins;
+      for (unsigned int i = 0; i <= nbins; i++) {
+        _edges[i] = xmin + i * bin_width;
+      }
+    }
+  }
+
+  /// Constructor with custom binning (variable bin widths)
+  /// \param edges   vector of bin edges (size = nbins + 1)
+  ///                must be in ascending order
+  SimpleHist(const std::vector<double>& edges)
+    : _edges(edges), _nbins(edges.size() - 1),
+      _bins(edges.size() - 1),
+      _uniform_binning(false), _log_binning(false) {
+    if (edges.size() < 2) {
+      std::cerr << "SimpleHist: need at least 2 edges (1 bin)" << std::endl;
+      _nbins = 0;
+      return;
+    }
+    // Check that edges are in ascending order
+    for (size_t i = 1; i < edges.size(); i++) {
+      if (edges[i] <= edges[i-1]) {
+        std::cerr << "SimpleHist: edges must be in strictly ascending order" << std::endl;
+        std::cerr << "  edges[" << i-1 << "] = " << edges[i-1] 
+                  << ", edges[" << i << "] = " << edges[i] << std::endl;
+      }
+    }
+    _xmin = edges.front();
+    _xmax = edges.back();
   }
 
   /// Add an entry to the histogram
@@ -36,20 +103,23 @@ public:
   void add_entry(double x, double weight = 1.0) {
     int bin = get_bin(x);
     if (bin >= 0 && bin < (int)_nbins) {
-      _bins[bin].add_entry(weight / _bin_width);
+      double bin_width = _edges[bin + 1] - _edges[bin];
+      _bins[bin].add_entry(weight / bin_width);
     }
   }
 
   /// Get bin area (differential cross section * bin_width)
   double bin_area(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return _bins[i].sum() * _bin_width;
+    double bin_width = _edges[i + 1] - _edges[i];
+    return _bins[i].sum() * bin_width;
   }
 
   /// Get error on bin area
   double bin_area_error(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return const_cast<AverageAndError&>(_bins[i]).error_on_sum() * _bin_width;
+    double bin_width = _edges[i + 1] - _edges[i];
+    return const_cast<AverageAndError&>(_bins[i]).error_on_sum() * bin_width;
   }
 
   /// Get number of entries in bin
@@ -58,22 +128,34 @@ public:
     return _bins[i].n_entries();
   }
 
-  /// Get bin center
+  /// Get bin center (geometric mean for log bins, arithmetic mean otherwise)
   double bin_center(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return _xmin + (i + 0.5) * _bin_width;
+    if (_log_binning && _uniform_binning) {
+      // For log binning, use geometric mean
+      return std::sqrt(_edges[i] * _edges[i + 1]);
+    } else {
+      // For linear binning (uniform or custom), use arithmetic mean
+      return 0.5 * (_edges[i] + _edges[i + 1]);
+    }
   }
 
   /// Get bin lower edge
   double bin_lower_edge(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return _xmin + i * _bin_width;
+    return _edges[i];
   }
 
   /// Get bin upper edge
   double bin_upper_edge(unsigned int i) const {
     if (i >= _nbins) return 0.0;
-    return _xmin + (i + 1) * _bin_width;
+    return _edges[i + 1];
+  }
+
+  /// Get bin width
+  double bin_width(unsigned int i) const {
+    if (i >= _nbins) return 0.0;
+    return _edges[i + 1] - _edges[i];
   }
 
   /// Get differential cross section (stored directly in bins)
@@ -119,6 +201,12 @@ public:
     return std::sqrt(total_err2);
   }
 
+  /// Check if using uniform binning
+  bool is_uniform_binning() const { return _uniform_binning; }
+  
+  /// Check if using logarithmic binning
+  bool is_log_binning() const { return _log_binning; }
+
   /// Reset histogram
   void reset() {
     for (unsigned int i = 0; i < _nbins; i++) {
@@ -129,9 +217,17 @@ public:
   /// Output histogram to stream
   void output(std::ostream &os, const std::string &comment_prefix = "# ") const {
     os << comment_prefix << "Histogram: [" << _xmin << ", " << _xmax 
-       << "] with " << _nbins << " bins" << std::endl;
+       << "] with " << _nbins << " bins";
+    if (_uniform_binning && _log_binning) {
+      os << " (uniform log spacing)";
+    } else if (_uniform_binning) {
+      os << " (uniform linear spacing)";
+    } else {
+      os << " (custom binning)";
+    }
+    os << std::endl;
     os << comment_prefix << "Total entries: " << total_entries() 
-       << ", Integral: " << integral() << std::endl;
+       << ", Integral: " << integral() << " +/- " << integral_error() << std::endl;
     os << comment_prefix << std::endl;
     os << comment_prefix << std::setw(14) << "bin_low_edge"
        << std::setw(15) << "bin_center"
@@ -166,18 +262,40 @@ public:
     return _bins[i];
   }
 
+  /// Get vector of bin edges
+  const std::vector<double>& edges() const { return _edges; }
+
 protected:
   /// Find bin index for value x (-1 if underflow, _nbins if overflow)
   int get_bin(double x) const {
     if (x < _xmin) return -1;
     if (x >= _xmax) return _nbins;
-    return (int)((x - _xmin) / _bin_width);
+    
+    // For uniform binning, use fast calculation
+    if (_uniform_binning && !_log_binning) {
+      double bin_width = (_xmax - _xmin) / _nbins;
+      return (int)((x - _xmin) / bin_width);
+    } else if (_uniform_binning && _log_binning) {
+      double log_x = std::log(x);
+      double log_xmin = std::log(_xmin);
+      double log_xmax = std::log(_xmax);
+      double log_bin_width = (log_xmax - log_xmin) / _nbins;
+      return (int)((log_x - log_xmin) / log_bin_width);
+    } else {
+      // For custom binning, use binary search
+      auto it = std::upper_bound(_edges.begin(), _edges.end(), x);
+      if (it == _edges.begin()) return -1;
+      if (it == _edges.end()) return _nbins;
+      return std::distance(_edges.begin(), it) - 1;
+    }
   }
 
   double _xmin, _xmax;
   unsigned int _nbins;
-  double _bin_width;
-  std::vector<AverageAndError> _bins;  // One AverageAndError per bin
+  std::vector<AverageAndError> _bins;     // One AverageAndError per bin
+  std::vector<double> _edges;              // Bin edges (size = _nbins + 1)
+  bool _uniform_binning;                   // True for uniform spacing
+  bool _log_binning;                       // True for logarithmic spacing
 };
 
 #endif // __SIMPLEHIST_HH__
