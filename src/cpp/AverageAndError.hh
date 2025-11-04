@@ -5,8 +5,6 @@
 #include <vector>
 #include <limits>
 #include <cstdint>
-#include <iomanip>
-#include <iostream>
 
 /// micro class to calculate averages and errors
 class AverageAndError {
@@ -94,42 +92,7 @@ public:
   /// return error on standard deviation, given in approximate form as error of sqrt of variance
   inline double error_on_sd() const  { return (_n > 1) ? error_on_variance()/sd()/2. : 0.; }
 
-  /// Merge another AverageAndError into this one
-  /// This is the key operation for combining parallel runs
-  inline void merge(const AverageAndError& other) {
-    _sum += other._sum;
-    _sum2 += other._sum2;
-    _sum3 += other._sum3;
-    _sum4 += other._sum4;
-    _n += other._n;
-  }
 
-  /// Write internal state to binary stream (for merging)
-  inline void serialize(std::ostream& os) const {
-    os.write(reinterpret_cast<const char*>(&_sum), sizeof(_sum));
-    os.write(reinterpret_cast<const char*>(&_sum2), sizeof(_sum2));
-    os.write(reinterpret_cast<const char*>(&_sum3), sizeof(_sum3));
-    os.write(reinterpret_cast<const char*>(&_sum4), sizeof(_sum4));
-    os.write(reinterpret_cast<const char*>(&_n), sizeof(_n));
-  }
-
-  /// Read internal state from binary stream (for merging)
-  inline void deserialize(std::istream& is) {
-    is.read(reinterpret_cast<char*>(&_sum), sizeof(_sum));
-    is.read(reinterpret_cast<char*>(&_sum2), sizeof(_sum2));
-    is.read(reinterpret_cast<char*>(&_sum3), sizeof(_sum3));
-    is.read(reinterpret_cast<char*>(&_sum4), sizeof(_sum4));
-    is.read(reinterpret_cast<char*>(&_n), sizeof(_n));
-  }
-
-  /// Write internal state to text stream (human-readable, for debugging)
-  inline void write_state(std::ostream& os, const std::string& prefix = "") const {
-    os << prefix << "_sum=" << std::setprecision(16) << _sum << " "
-       << prefix << "_sum2=" << std::setprecision(16) << _sum2 << " "
-       << prefix << "_sum3=" << std::setprecision(16) << _sum3 << " "
-       << prefix << "_sum4=" << std::setprecision(16) << _sum4 << " "
-       << prefix << "_n=" << _n << std::endl;
-  }
 
   /// virtual dummy destructor
   virtual ~AverageAndError() {};
