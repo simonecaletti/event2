@@ -223,6 +223,11 @@ void write_output() {
 int main(int argc, char** argv) {
   // Set up command-line argument parser
   int nf = 5;  // Number of active flavors
+  int metype = 0;  // Matrix element type (0=ERT; 1=Leiden)
+  double cutoff = 0.01;  // mij^2/Q^2 cutoff
+  int seed1 = 0;  // Random seed 1 (0 = use default)
+  int seed2 = 0;  // Random seed 2 (0 = use default)
+  
   CLIUtils::ArgumentParser parser(argv[0], "Compute NLO z_g spectrum with color factor decomposition");
   
   parser.add_option("-nev", nev, "Number of events", 100000);
@@ -232,6 +237,10 @@ int main(int argc, char** argv) {
   parser.add_option("-zcut", zcut, "SoftDrop z_cut threshold", 0.1);
   parser.add_option("-Eminfrac", Emin_frac, "Min jet energy as fraction of beam", 0.8);
   parser.add_option("-out", outpath, "Output directory path", string("."));
+  parser.add_option("-seed1", seed1, "Random seed 1 (0 = use default)", 0);
+  parser.add_option("-seed2", seed2, "Random seed 2 (0 = use default)", 0);
+  parser.add_option("-metype", metype, "Matrix element type (0=ERT, 1=Leiden)", 0);
+  parser.add_option("-cutoff", cutoff, "mij^2/Q^2 cutoff", 0.01);
   
   // Parse command-line arguments
   if (!parser.parse(argc, argv)) {
@@ -261,10 +270,18 @@ int main(int argc, char** argv) {
   cout << "Output directory: " << outpath << endl;
   cout << "Output files: " << outfile << ", " << outfile_cf << ", " 
        << outfile_ca << ", " << outfile_tr << endl;
+  if (seed1 != 0 || seed2 != 0) {
+    cout << "Random seeds: seed1 = " << seed1 << ", seed2 = " << seed2 << endl;
+  }
   cout << "========================================" << endl;
 
-  // Run EVENT2 with default parameters
-  event2_(nev, em, nf, &user_analysis);
+  // Run EVENT2 with extended parameters to support custom seeds
+  if (seed1 != 0 || seed2 != 0) {
+    event2extended_(nev, em, nf, &user_analysis, metype, cutoff, seed1, seed2);
+  } else {
+    // Use default EVENT2 function if no seeds specified
+    event2_(nev, em, nf, &user_analysis);
+  }
 
   // Write results
   write_output();

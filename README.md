@@ -64,10 +64,31 @@ event2/
 - **FastJet Integration**: Seamless integration with FastJet for jet clustering
 - **Statistical Tools**: Built-in histogram and error analysis utilities
 - **Extensible**: Easy to create new analyses
+- **Parallel Execution**: Run high-statistics analyses efficiently using multiple CPU cores
+
+## Parallel Execution
+
+For high-statistics runs, EVENT2 supports parallel execution with different random seeds:
+
+```bash
+# Run 10M events in parallel using 20 jobs
+cd scripts
+python3 run_parallel.py ../analyses/thetag_spectrum/thetag_spectrum \
+    --total-events 10000000 \
+    --njobs 20 \
+    --output ../analyses/thetag_spectrum/output/parallel_10M
+```
+
+See `doc/PARALLEL_EXECUTION.md` for complete guide including:
+- Quick start and usage examples
+- Performance tuning guidelines
+- How to add seed support to new analyses
+- Result merging strategy
 
 ## Documentation
 
 - See `doc/OVERVIEW.md` for a comprehensive guide to the C++ interface
+- See `doc/PARALLEL_EXECUTION.md` for parallel execution guide
 - See `doc/examples/README_zg_spectrum.md` for the z_g spectrum analysis
 - See `doc/event2.pdf` for original EVENT2 documentation
 
