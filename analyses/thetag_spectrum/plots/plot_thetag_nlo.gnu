@@ -32,13 +32,13 @@ set key top right
 
 # Plot the data using bin centers (column 2) and bin values (column 4)
 # with error bars (column 5)
-plot '../output_beta1/thetag_LO.dat' using 2:($2*$4/sigma_born):5 with yerrorbars ls 1 title 'LO with beta=1', \
+plot '../thetag_beta1/thetag_LO.dat' using 2:($2*$4/sigma_born):5 with yerrorbars ls 1 title 'LO with beta=1', \
      '' using 2:($2*$4/sigma_born) with lines ls 1 notitle, \
-     '< paste ../output_beta1/thetag_LO.dat ../output_beta1/thetag_NLO.dat' using 2:($2*($4+$9)/sigma_born):($5+$10) with yerrorbars ls 2 title 'NLO with beta=1', \
+     '< paste ../thetag_beta1/thetag_LO.dat ../thetag_beta1/thetag_NLO.dat' using 2:($2*($4+$9)/sigma_born):($5+$10) with yerrorbars ls 2 title 'NLO with beta=1', \
      '' using 2:($2*($4+$9)/sigma_born) with lines ls 2 notitle, \
-     '../output_beta0/thetag_LO.dat' using 2:($2*$4/sigma_born):5 with yerrorbars ls 3 title 'LO with beta=0', \
+     '../thetag_beta0/thetag_LO.dat' using 2:($2*$4/sigma_born):5 with yerrorbars ls 3 title 'LO with beta=0', \
      '' using 2:($2*$4/sigma_born) with lines ls 3 notitle, \
-     '< paste ../output_beta0/thetag_LO.dat ../output_beta0/thetag_NLO.dat' using 2:($2*($4+$9)/sigma_born):($5+$10) with yerrorbars ls 4 title 'NLO with beta=0', \
+     '< paste ../thetag_beta0/thetag_LO.dat ../thetag_beta0/thetag_NLO.dat' using 2:($2*($4+$9)/sigma_born):($5+$10) with yerrorbars ls 4 title 'NLO with beta=0', \
      '' using 2:($2*($4+$9)/sigma_born) with lines ls 4 notitle
 
 # Display on screen (comment out if running in batch mode)
