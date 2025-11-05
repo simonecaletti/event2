@@ -43,12 +43,12 @@ string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo_lead(0.001, 1.0, 20, true);          // LO JADE thetag from leading jet
-SimpleHist thetag_lo_sub(0.001, 1.0, 20, true);           // same but subleading jet
-SimpleHist thetag_lo(0.001, 1.0, 20, true);               // sum of leading and subleading
-SimpleHist thetag_nlo_lead(0.001, 1.0, 20, true);         // NLO JADE thetag from leading jet
-SimpleHist thetag_nlo_sub(0.001, 1.0, 20, true);          // same but subleading
-SimpleHist thetag_nlo(0.001, 1.0, 20, true);              // sum of leading and subleading
+SimpleHist thetag_lo_lead(0.1, 1.0, 10, true);          // LO JADE thetag from leading jet
+SimpleHist thetag_lo_sub(0.1, 1.0, 10, true);           // same but subleading jet
+SimpleHist thetag_lo(0.1, 1.0, 10, true);               // sum of leading and subleading
+SimpleHist thetag_nlo_lead(0.1, 1.0, 10, true);         // NLO JADE thetag from leading jet
+SimpleHist thetag_nlo_sub(0.1, 1.0, 10, true);          // same but subleading
+SimpleHist thetag_nlo(0.1, 1.0, 10, true);              // sum of leading and subleading
 
 // Color factor decomposition histograms
 SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
@@ -318,8 +318,8 @@ void write_output() {
 int main(int argc, char** argv) {
   // Set up command-line argument parser
   int nf = 5;  // Number of active flavors
-  int metype = 0;  // Matrix element type (0=ERT; 1=Leiden)
-  double cutoff = 0.01;  // mij^2/Q^2 cutoff
+  int metype;  // Matrix element type (0=ERT; 1=Leiden) - set by parser default
+  double cutoff;  // mij^2/Q^2 cutoff - set by parser default
   int seed1 = 0;  // Random seed 1 (0 = use default)
   int seed2 = 0;  // Random seed 2 (0 = use default)
 
@@ -333,8 +333,8 @@ int main(int argc, char** argv) {
   parser.add_option("-out", outpath, "Output directory path", string("."));
   parser.add_option("-seed1", seed1, "Random seed 1 (0 = use default)", 0);
   parser.add_option("-seed2", seed2, "Random seed 2 (0 = use default)", 0);
-  parser.add_option("-metype", metype, "Matrix element type (0=ERT, 1=Leiden)", 0);
-  parser.add_option("-cutoff", cutoff, "mij^2/Q^2 cutoff", 0.01);
+  parser.add_option("-metype", metype, "Matrix element type (0=ERT, 1=Leiden)", 1);
+  parser.add_option("-cutoff", cutoff, "mij^2/Q^2 cutoff", 1e-8);
 
   // Parse command-line arguments
   if (!parser.parse(argc, argv)) {
