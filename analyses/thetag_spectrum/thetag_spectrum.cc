@@ -43,12 +43,12 @@ string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo_lead(0.0, 1.0, 10);     // LO JADE thetag from leading jet
-SimpleHist thetag_lo_sub(0.0, 1.0, 10);      // same but subleading jet
-SimpleHist thetag_lo(0.0, 1.0, 10);          // sum of leading and subleading
-SimpleHist thetag_nlo_lead(0.0, 1.0, 10);         // NLO JADE thetag from leading jet
-SimpleHist thetag_nlo_sub(0.0, 1.0, 10);          // same but subleading
-SimpleHist thetag_nlo(0.0, 1.0, 10);              // sum of leading and subleading
+SimpleHist thetag_lo_lead(0.001, 1.0, 20, true);          // LO JADE thetag from leading jet
+SimpleHist thetag_lo_sub(0.001, 1.0, 20, true);           // same but subleading jet
+SimpleHist thetag_lo(0.001, 1.0, 20, true);               // sum of leading and subleading
+SimpleHist thetag_nlo_lead(0.001, 1.0, 20, true);         // NLO JADE thetag from leading jet
+SimpleHist thetag_nlo_sub(0.001, 1.0, 20, true);          // same but subleading
+SimpleHist thetag_nlo(0.001, 1.0, 20, true);              // sum of leading and subleading
 
 // Color factor decomposition histograms
 SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution

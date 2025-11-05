@@ -20,15 +20,23 @@ public:
   /// \param xmax    upper edge of histogram  
   /// \param nbins   number of bins
   SimpleHist(double xmin, double xmax, unsigned int nbins)
-    : _xmin(xmin), _xmax(xmax), _nbins(nbins),
-      _bins(nbins), _edges(nbins + 1),
+    : _xmin(xmin), _xmax(xmax), _nbins(0),
+      _bins(0), _edges(0),
       _uniform_binning(true), _log_binning(false) {
     if (xmax <= xmin) {
-      std::cerr << "SimpleHist: xmax must be > xmin" << std::endl;
+      std::cerr << "SimpleHist ERROR: xmax must be > xmin" << std::endl;
+      return;
     }
     if (nbins == 0) {
-      std::cerr << "SimpleHist: nbins must be > 0" << std::endl;
+      std::cerr << "SimpleHist ERROR: nbins must be > 0" << std::endl;
+      return;
     }
+    
+    // All validation passed, initialize histogram
+    _nbins = nbins;
+    _bins.resize(nbins);
+    _edges.resize(nbins + 1);
+    
     // Create uniform linear edges
     double bin_width = (xmax - xmin) / nbins;
     for (unsigned int i = 0; i <= nbins; i++) {
@@ -42,18 +50,32 @@ public:
   /// \param nbins     number of bins
   /// \param log_bins  if true, use logarithmic spacing
   SimpleHist(double xmin, double xmax, unsigned int nbins, bool log_bins)
-    : _xmin(xmin), _xmax(xmax), _nbins(nbins),
-      _bins(nbins), _edges(nbins + 1),
+    : _xmin(xmin), _xmax(xmax), _nbins(0),
+      _bins(0), _edges(0),
       _uniform_binning(true), _log_binning(log_bins) {
     if (xmax <= xmin) {
-      std::cerr << "SimpleHist: xmax must be > xmin" << std::endl;
+      std::cerr << "SimpleHist ERROR: xmax must be > xmin" << std::endl;
+      return;
     }
     if (nbins == 0) {
-      std::cerr << "SimpleHist: nbins must be > 0" << std::endl;
+      std::cerr << "SimpleHist ERROR: nbins must be > 0" << std::endl;
+      return;
     }
     if (log_bins && xmin <= 0) {
-      std::cerr << "SimpleHist: for log binning, xmin must be > 0" << std::endl;
+      std::cerr << "SimpleHist ERROR: for log binning, xmin must be > 0 (got xmin = " 
+                << xmin << ")" << std::endl;
+      return;
     }
+    if (log_bins && xmax <= 0) {
+      std::cerr << "SimpleHist ERROR: for log binning, xmax must be > 0 (got xmax = " 
+                << xmax << ")" << std::endl;
+      return;
+    }
+    
+    // All validation passed, initialize histogram
+    _nbins = nbins;
+    _bins.resize(nbins);
+    _edges.resize(nbins + 1);
     
     if (log_bins) {
       // Create uniform logarithmic edges
@@ -76,23 +98,28 @@ public:
   /// \param edges   vector of bin edges (size = nbins + 1)
   ///                must be in ascending order
   SimpleHist(const std::vector<double>& edges)
-    : _nbins(edges.size() - 1),
-      _bins(edges.size() - 1),
-      _edges(edges),
+    : _nbins(0),
+      _bins(0),
+      _edges(0),
       _uniform_binning(false), _log_binning(false) {
     if (edges.size() < 2) {
-      std::cerr << "SimpleHist: need at least 2 edges (1 bin)" << std::endl;
-      _nbins = 0;
+      std::cerr << "SimpleHist ERROR: need at least 2 edges (1 bin)" << std::endl;
       return;
     }
     // Check that edges are in ascending order
     for (size_t i = 1; i < edges.size(); i++) {
       if (edges[i] <= edges[i-1]) {
-        std::cerr << "SimpleHist: edges must be in strictly ascending order" << std::endl;
+        std::cerr << "SimpleHist ERROR: edges must be in strictly ascending order" << std::endl;
         std::cerr << "  edges[" << i-1 << "] = " << edges[i-1] 
                   << ", edges[" << i << "] = " << edges[i] << std::endl;
+        return;
       }
     }
+    
+    // All validation passed, initialize histogram
+    _nbins = edges.size() - 1;
+    _bins.resize(_nbins);
+    _edges = edges;
     _xmin = edges.front();
     _xmax = edges.back();
   }
@@ -208,6 +235,10 @@ public:
   /// Check if using logarithmic binning
   bool is_log_binning() const { return _log_binning; }
 
+  /// Check if histogram was properly constructed
+  /// Returns false if constructor validation failed
+  bool is_valid() const { return _nbins > 0; }
+
   /// Reset histogram
   void reset() {
     for (unsigned int i = 0; i < _nbins; i++) {
@@ -237,14 +268,13 @@ public:
        << std::setw(15) << "error" << std::endl;
     
     for (unsigned int i = 0; i < _nbins; i++) {
-      if (_bins[i].n_entries() > 0) {  // Only print non-empty bins
-        os << std::setw(14) << std::scientific << std::setprecision(6)
-           << bin_lower_edge(i)
-           << std::setw(15) << bin_center(i)
-           << std::setw(15) << bin_upper_edge(i)
-           << std::setw(15) << bin_diff_xsec(i)
-           << std::setw(15) << bin_diff_xsec_error(i) << std::endl;
-      }
+      // Print all bins (including empty ones) for proper parallel merging
+      os << std::setw(14) << std::scientific << std::setprecision(6)
+         << bin_lower_edge(i)
+         << std::setw(15) << bin_center(i)
+         << std::setw(15) << bin_upper_edge(i)
+         << std::setw(15) << bin_diff_xsec(i)
+         << std::setw(15) << bin_diff_xsec_error(i) << std::endl;
     }
   }
 
