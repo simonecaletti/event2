@@ -30,7 +30,7 @@ FFLAGS = -O3 -std=legacy -w
 LDFLAGS = -L$(LIB_DIR) -levent2 -lgfortran -lm
 
 # Main target
-all: thetag_spectrum
+all: thetag
 
 # Build the Fortran library
 $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
@@ -42,18 +42,18 @@ $(LIB_DIR)/libevent2.a: $(FORTRAN_DIR)/$(BASENAME).f
 
 # Build theta_g spectrum analysis
 # Note: contrib library must come BEFORE main fastjet libraries
-thetag_spectrum: thetag_spectrum.o $(LIB_DIR)/libevent2.a
-	$(CXX) thetag_spectrum.o $(LDFLAGS) -lfastjetcontribfragile $(FASTJET_LIBS) -o thetag_spectrum
+thetag: thetag.o $(LIB_DIR)/libevent2.a
+	$(CXX) thetag.o $(LDFLAGS) -lfastjetcontribfragile $(FASTJET_LIBS) -o thetag
 
-thetag_spectrum.o: thetag_spectrum.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h $(CPP_DIR)/IOUtils.hh $(CPP_DIR)/CLIUtils.hh
-	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c thetag_spectrum.cc
+thetag.o: thetag.cc $(CPP_DIR)/SimpleHist.hh $(CPP_DIR)/AverageAndError.hh $(CPP_DIR)/event2.h $(CPP_DIR)/IOUtils.hh $(CPP_DIR)/CLIUtils.hh
+	$(CXX) $(CXXFLAGS) $(FASTJET_CXX) -c thetag.cc
 
 # Clean targets
 clean:
 	rm -f *.o
 
 distclean: clean
-	rm -f thetag_spectrum
+	rm -f thetag
 
 # Clean everything including library
 cleanall: distclean
@@ -63,8 +63,8 @@ cleanall: distclean
 # Help
 help:
 	@echo "Available targets:"
-	@echo "  all             - Build thetag_spectrum (default)"
-	@echo "  thetag_spectrum - Build theta_g spectrum analysis"
+	@echo "  all             - Build thetag (default)"
+	@echo "  thetag          - Build theta_g spectrum analysis"
 	@echo "  clean           - Remove object files"
 	@echo "  distclean       - Remove executable"
 	@echo "  cleanall        - Remove all generated files including library"
@@ -73,6 +73,6 @@ help:
 	@echo "Usage examples:"
 	@echo "  make"
 	@echo "  make thetag_spectrum"
-	@echo "  ./thetag_spectrum -nev 100000 -sqrts 91.19 -zcut 0.1 -out output"
+	@echo "  ./thetag -nev 100000 -sqrts 91.19 -zcut 0.1 -out output"
 
 .PHONY: all clean distclean cleanall help
