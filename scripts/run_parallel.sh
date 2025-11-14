@@ -13,7 +13,7 @@
 # ======================== CONFIGURATION ======================================
 
 # Path to the analysis executable
-EXECUTABLE="../analyses/thetag_spectrum/thetag_spectrum"
+EXECUTABLE="../analyses/thetag/thetag"
 
 # Number of events per job
 EVENTS_PER_JOB=500000
