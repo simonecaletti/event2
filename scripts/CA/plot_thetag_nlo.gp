@@ -20,6 +20,8 @@ alphas2 = alphas**2
 cf2 = cf**2
 beta2 = beta**2
 pi2 = pi**2
+B1 = 2*Bq*cf
+beta05 = 0.610094
 
 m = - 2.0*alphas*beta*cf/pi
 q = 2.0*alphas*cf*(Bq-logzc)/pi
@@ -58,7 +60,8 @@ plot 'thetag_beta1/merge/thetag_LO.dat' using 2:($2*$4/sigma_born):5 with yerror
      '' using 2:($2*($4+$9)/sigma_born) with lines ls 4 notitle, \
      2*m*log(x)+2*q title 'expanded beta=1' with lines ls 5 lw 2, \
      2*q title 'expanded beta=0' with lines ls 6 lw 2, \
-     (8*alphas2*cf2*beta2*log(x)**3)/pi2 - (4*alphas*cf*beta*log(x))/pi title 'expanded NLO beta=1' with lines ls 7 lw 2
+     (8*alphas2*cf2*beta2*log(x)**3)/pi2 - (4*alphas*cf*beta*log(x))/pi title 'expanded NLO beta=1' with lines ls 7 lw 2, \
+     (2*alphas*(B1-2*cf*logzc))/pi + (2*alphas2*(2*B1*(B1-pi*beta05)-4*cf*logzc)*(2*B1-pi*beta05-2*cf*logzc)*log(x))/pi2 title 'expanded NLO beta=0' with lines ls 8 lw 2 
 
 # Display on screen (comment out if running in batch mode)
 # set terminal qt
