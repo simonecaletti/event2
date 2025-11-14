@@ -1,0 +1,22 @@
+# epem->qqb@NLO
+# 
+# Event2 parameters:
+#   Number of events: 100000
+#   sqrt(s) = 91.19 GeV
+#   Number of flavors: 5
+# 
+# Event statistics:
+#   LO events generated: 100000
+#   NLO events generated: 399700
+#   NNLO events generated: 1184896
+# 
+# Total cross sections: 
+# 
+sigma_LO: A     = 0.043896 +- 2.5865e-10 nb
+sigma_NLO: B/A     = 2.00846
+
+# 
+# Thrust average: 
+# 
+Average 1-Thrust (Born): C/A = 2.10018
+Average 1-Thrust (NLO only): D/A = 45.2478

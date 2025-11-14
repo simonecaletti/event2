@@ -1,0 +1,36 @@
+# theta_g spectrum for leading jet with SoftDrop grooming
+# Total LO leading jet contribution
+# 
+# Event2 parameters:
+#   nev = 6000000
+#   sqrt(s) = 91.19 GeV
+# 
+# Analysis parameters:
+#   Jet algorithm: e+e- kt (exclusive clustering)
+#   SoftDrop beta = 1
+#   SoftDrop z_cut = 0.1
+# 
+# Cross sections:
+#   sigma_born 2jet = 0.043896 +- 2.51512e-10 nb
+# 
+# Color factor decomposition:
+#   sigma_CF   = 0 +- -nan nb
+#   sigma_CA   = 0 +- -nan nb
+#   sigma_TR*nf = 0 +- -nan nb
+# 
+# LO thetag spectrum (leading):
+# 
+# Histogram: [0.1, 1] with 10 bins (uniform log spacing)
+# Total entries: 1346565, Integral: 0.056272 +/- 0.000101533
+# 
+#   bin_low_edge     bin_center    bin_up_edge      bin_value          error
+  1.000000e-01   1.122018e-01   1.258925e-01   2.929969e-01   2.303440e-03
+  1.258925e-01   1.412538e-01   1.584893e-01   2.217811e-01   1.511498e-03
+  1.584893e-01   1.778279e-01   1.995262e-01   1.631165e-01   9.558845e-04
+  1.995262e-01   2.238721e-01   2.511886e-01   1.205339e-01   6.438931e-04
+  2.511886e-01   2.818383e-01   3.162278e-01   8.882634e-02   3.944722e-04
+  3.162278e-01   3.548134e-01   3.981072e-01   6.548911e-02   2.450147e-04
+  3.981072e-01   4.466836e-01   5.011872e-01   4.785658e-02   1.570266e-04
+  5.011872e-01   5.623413e-01   6.309573e-01   3.480175e-02   1.007860e-04
+  6.309573e-01   7.079458e-01   7.943282e-01   2.538986e-02   6.357102e-05
+  7.943282e-01   8.912509e-01   1.000000e+00   1.846950e-02   4.278841e-05

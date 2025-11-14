@@ -22,7 +22,7 @@ EVENTS_PER_JOB=500000
 NUM_JOBS=20
 
 # Extra arguments to pass to the executable
-EXTRA_ARGS="-beta 1"
+EXTRA_ARGS="-beta 0"
 
 # Output directory prefix (folders will be named: output_001, output_002, ...)
 OUTPUT_PREFIX="output"

@@ -14,6 +14,9 @@
 #include "CLIUtils.hh"
 #include <fastjet/ClusterSequence.hh>
 #include <fastjet/contrib/SoftDrop.hh>
+#include <fastjet/JadePlugin.hh>
+#include <fastjet/contrib/Recluster.hh>
+#include <memory>
 
 using namespace std;
 using namespace fastjet;
@@ -43,12 +46,12 @@ string outfile_ca = "thetag_spectrum_CA.dat";
 string outfile_tr = "thetag_spectrum_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo_lead(0.1, 1.0, 10, true);          // LO JADE thetag from leading jet
-SimpleHist thetag_lo_sub(0.1, 1.0, 10, true);           // same but subleading jet
-SimpleHist thetag_lo(0.1, 1.0, 10, true);               // sum of leading and subleading
-SimpleHist thetag_nlo_lead(0.1, 1.0, 10, true);         // NLO JADE thetag from leading jet
-SimpleHist thetag_nlo_sub(0.1, 1.0, 10, true);          // same but subleading
-SimpleHist thetag_nlo(0.1, 1.0, 10, true);              // sum of leading and subleading
+SimpleHist thetag_lo_lead(0.01, 1.0, 40, true);          // LO JADE thetag from leading jet
+SimpleHist thetag_lo_sub(0.01, 1.0, 40, true);           // same but subleading jet
+SimpleHist thetag_lo(0.01, 1.0, 40, true);               // sum of leading and subleading
+SimpleHist thetag_nlo_lead(0.01, 1.0, 40, true);         // NLO JADE thetag from leading jet
+SimpleHist thetag_nlo_sub(0.01, 1.0, 40, true);          // same but subleading
+SimpleHist thetag_nlo(0.01, 1.0, 40, true);              // sum of leading and subleading
 
 // Color factor decomposition histograms
 SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
@@ -69,6 +72,8 @@ int n4 = 0;
 
 // Jet definition and groomer
 JetDefinition jet_def;
+JadePlugin* p_jade_plugin = nullptr;
+Recluster* p_recluster = nullptr;
 contrib::SoftDrop sd(beta_sd, zcut);
 
 //----------------------------------------------------------------------
@@ -111,7 +116,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
 
     // Select leading jet
     const PseudoJet &leading_jet = jets[0];
-    const PseudoJet &subleading_jet = jets[1];
+    const PseudoJet &subleading_seeds: 12345, 67890jet = jets[1];
 
     // Apply SoftDrop and measure thetag to both
     PseudoJet leading_jet_sd    = sd(leading_jet);
@@ -124,7 +129,10 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         thetag_lo_lead.add_entry(thetag_value, alphaS_over_2_pi*weight);
         thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
     }
-    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+    else {
+        n2 ++;
+    }
+    if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
@@ -166,7 +174,10 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         thetag_nlo_lead.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
         thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
     }
-    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+    else {
+        n4 ++;
+    }
+    if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
@@ -347,8 +358,13 @@ int main(int argc, char** argv) {
   // Initialize jet definition (e+e- kt algorithm for exclusive clustering)
   jet_def = JetDefinition(ee_kt_algorithm);
 
-  // Reinitialize SoftDrop with potentially updated parameters
+  // Initialize JADE plugin and recluster for SoftDrop
+  p_jade_plugin = new JadePlugin();
+  p_recluster = new Recluster(JetDefinition(p_jade_plugin));
+
+  // Reinitialize SoftDrop with potentially updated parameters and JADE reclustering
   sd = contrib::SoftDrop(beta_sd, zcut);
+  sd.set_reclustering(true, p_recluster);
 
   // Print configuration
   cout << "========================================" << endl;
