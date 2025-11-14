@@ -116,7 +116,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
 
     // Select leading jet
     const PseudoJet &leading_jet = jets[0];
-    const PseudoJet &subleading_seeds: 12345, 67890jet = jets[1];
+    const PseudoJet &subleading_jet = jets[1];
 
     // Apply SoftDrop and measure thetag to both
     PseudoJet leading_jet_sd    = sd(leading_jet);
