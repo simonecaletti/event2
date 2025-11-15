@@ -460,7 +460,7 @@ int main(int argc, char** argv) {
   cout << "  Born 2jet cross-section: " << sigma_2jet_born.sum() << " +- "
        << sigma_2jet_born.error_on_sum() << " nb" << endl;
   cout << "  NLO only 2jet cross-section: " << alphaS_over_2_pi*sigma_2jet_nlo.sum() << " +- "
-            << sigma_2jet_nlo.error_on_sum() << " nb" << endl;
+            << alphaS_over_2_pi*sigma_2jet_nlo.error_on_sum() << " nb" << endl;
   cout << "  NLO only 3jet cross-section: " << alphaS_over_2_pi*alphaS_over_2_pi*sigma_3jet_nlo.sum() << " +- "
                  << alphaS_over_2_pi*alphaS_over_2_pi*sigma_3jet_nlo.error_on_sum() << " nb" << endl;
   cout << endl;
