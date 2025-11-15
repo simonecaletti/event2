@@ -189,9 +189,9 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         double tr_frac = subcom_.TFsub;
 
         // Fill color-decomposed histograms
-        thetag_cf.add_entry(thetag_value, weight * cf_frac);
-        thetag_ca.add_entry(thetag_value, weight * ca_frac);
-        thetag_tr.add_entry(thetag_value, weight * tr_frac);
+        thetag_cf.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
+        thetag_ca.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
+        thetag_tr.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
 
         // Accumulate color-decomposed cross sections
         sigma_cf.add_entry(weight * cf_frac);
