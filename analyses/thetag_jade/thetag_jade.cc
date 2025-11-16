@@ -41,9 +41,9 @@ string outfile_lo      = "thetag_LO.dat";
 string outfile_nlo_lead = "thetag_lead_NLO.dat"; // NLO only
 string outfile_nlo_sub = "thetag_sub_NLO.dat"; // NLO only
 string outfile_nlo = "thetag_NLO.dat"; // NLO only
-string outfile_cf = "thetag_spectrum_CF.dat";
-string outfile_ca = "thetag_spectrum_CA.dat";
-string outfile_tr = "thetag_spectrum_TR.dat";
+string outfile_cf = "thetag_CF.dat";
+string outfile_ca = "thetag_CA.dat";
+string outfile_tr = "thetag_TR.dat";
 
 // Histograms
 SimpleHist thetag_lo_lead(0.01, 1.0, 40, true);          // LO JADE thetag from leading jet
@@ -54,12 +54,14 @@ SimpleHist thetag_nlo_sub(0.01, 1.0, 40, true);          // same but subleading
 SimpleHist thetag_nlo(0.01, 1.0, 40, true);              // sum of leading and subleading
 
 // Color factor decomposition histograms
-SimpleHist thetag_cf(0.0, 1.0, 50);     // CF contribution
-SimpleHist thetag_ca(0.0, 1.0, 50);     // CA contribution
-SimpleHist thetag_tr(0.0, 1.0, 50);     // TR*nf contribution
+SimpleHist thetag_cf(0.01, 1.0, 40, true);     // CF contribution
+SimpleHist thetag_ca(0.01, 1.0, 40, true);     // CA contribution
+SimpleHist thetag_tr(0.01, 1.0, 40, true);     // TR*nf contribution
 
 // Cross sections
-AverageAndError sigma_born;
+AverageAndError sigma_2jet_born;
+AverageAndError sigma_2jet_nlo;
+AverageAndError sigma_3jet_nlo;
 AverageAndError sigma_cf;
 AverageAndError sigma_ca;
 AverageAndError sigma_tr;
@@ -69,6 +71,12 @@ int n1 = 0;
 int n2 = 0;
 int n3 = 0;
 int n4 = 0;
+
+// Color factors
+double CF = 4.0/3.0;
+double CA = 3;
+double TR = 0.5;
+int NF = 5;
 
 // Jet definition and groomer
 JetDefinition jet_def;
@@ -97,7 +105,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
 
   // compute Born total cross section
   if (NA == 0) {
-      sigma_born.add_entry(weight);
+      sigma_2jet_born.add_entry(weight);
 
       return;
   }
@@ -106,6 +114,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
   // starts at NA == 1 with 3 particles
   if (NA == 1) {
     n1 ++;
+    sigma_2jet_nlo.add_entry(weight);
 
     // Cluster jets (exclusive 2-jet clustering)
     ClusterSequence cs(event, jet_def);
@@ -129,10 +138,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         thetag_lo_lead.add_entry(thetag_value, alphaS_over_2_pi*weight);
         thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
     }
-    else {
-        n2 ++;
-    }
-    if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
@@ -151,6 +157,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
   // starts at NA == 2 (4 partons or 3 partons and 1 loop)
   if (NA == 2) {
     n3 ++;
+    sigma_3jet_nlo.add_entry(weight);
 
     // Cluster jets (exclusive 2-jet clustering)
     ClusterSequence cs(event, jet_def);
@@ -173,17 +180,50 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         // fill the histogram
         thetag_nlo_lead.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
         thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+
+        // Get color factor decomposition from EVENT2
+        // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
+        // (for NLO only)
+        double cf_frac = subcom_.CFsub;
+        double ca_frac = subcom_.CAsub;
+        double tr_frac = subcom_.TFsub;
+
+        // Fill color-decomposed histograms
+        thetag_cf.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
+        thetag_ca.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
+        thetag_tr.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
+
+        // Accumulate color-decomposed cross sections
+        sigma_cf.add_entry(weight * cf_frac);
+        sigma_ca.add_entry(weight * ca_frac);
+        sigma_tr.add_entry(weight * tr_frac);
+
     }
-    else {
-        n4 ++;
-    }
-    if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
         thetag_nlo_sub.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
         thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+
+        // Get color factor decomposition from EVENT2
+        // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
+        // (for NLO only)
+        double cf_frac = subcom_.CFsub;
+        double ca_frac = subcom_.CAsub;
+        double tr_frac = subcom_.TFsub;
+
+        // Fill color-decomposed histograms
+        thetag_cf.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
+        thetag_ca.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
+        thetag_tr.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
+
+        // Accumulate color-decomposed cross sections
+        sigma_cf.add_entry(weight * cf_frac);
+        sigma_ca.add_entry(weight * ca_frac);
+        sigma_tr.add_entry(weight * tr_frac);
+
     }
     else {
         n4 ++;
@@ -191,25 +231,6 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
 
     return;
   }
-
-  /*
-    // Get color factor decomposition from EVENT2
-    // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
-    double cf_frac = subcom_.CFsub;
-    double ca_frac = subcom_.CAsub;
-    double tr_frac = subcom_.TFsub;
-
-    // Fill color-decomposed histograms
-    thetag_cf.add_entry(thetag_value, weight * cf_frac);
-    thetag_ca.add_entry(thetag_value, weight * ca_frac);
-    thetag_tr.add_entry(thetag_value, weight * tr_frac);
-
-    // Accumulate color-decomposed cross sections
-    sigma_cf.add_entry(weight * cf_frac);
-    sigma_ca.add_entry(weight * ca_frac);
-    sigma_tr.add_entry(weight * tr_frac);
-  }
-  */
 }
 
 //----------------------------------------------------------------------
@@ -230,12 +251,15 @@ void write_header(ofstream &fout, const string &description) {
   //fout << "#   SoftDrop R0 = " << R0 << endl;
   fout << "# " << endl;
   fout << "# Cross sections:" << endl;
-  fout << "#   sigma_born 2jet = " << sigma_born.sum() << " +- " << sigma_born.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_born 2jet = " << sigma_2jet_born.sum() << " +- " << sigma_2jet_born.error_on_sum() << " nb" << endl;
+  fout << "#   sigma 2jet NLO only = " << alphaS_over_2_pi*sigma_2jet_nlo.sum() << " +- " << alphaS_over_2_pi*sigma_2jet_nlo.error_on_sum() << " nb" << endl;
+  fout << "#   sigma 3jet NLO only = " << alphaS_over_2_pi*alphaS_over_2_pi*sigma_3jet_nlo.sum() << " +- " << alphaS_over_2_pi*alphaS_over_2_pi*sigma_3jet_nlo.error_on_sum() << " nb" << endl;
   fout << "# " << endl;
   fout << "# Color factor decomposition:" << endl;
-  fout << "#   sigma_CF   = " << sigma_cf.sum() << " +- " << sigma_cf.error_on_sum() << " nb" << endl;
-  fout << "#   sigma_CA   = " << sigma_ca.sum() << " +- " << sigma_ca.error_on_sum() << " nb" << endl;
-  fout << "#   sigma_TR*nf = " << sigma_tr.sum() << " +- " << sigma_tr.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_CF   = " << alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*sigma_cf.sum() << " +- " << alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*sigma_cf.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_CA   = " << alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*sigma_ca.sum() << " +- " << alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*sigma_ca.error_on_sum() << " nb" << endl;
+  fout << "#   sigma_TR*nf = " << alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*sigma_tr.sum() << " +- " << alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*sigma_tr.error_on_sum() << " nb" << endl;
+  fout << "#   Sum of color contributions = " << alphaS_over_2_pi*alphaS_over_2_pi*(CF*CF*sigma_cf.sum() + CF*CA*sigma_ca.sum() + CF*NF*TR*sigma_tr.sum()) << " nb" << endl;
   fout << "# " << endl;
 }
 
@@ -255,6 +279,10 @@ void write_output() {
   string fullpath_nlo_lead = outpath + "/" + outfile_nlo_lead;
   string fullpath_nlo_sub = outpath + "/" + outfile_nlo_sub;
   string fullpath_nlo = outpath + "/" + outfile_nlo;
+
+  string fullpath_cf = outpath + "/" + outfile_cf;
+  string fullpath_ca = outpath + "/" + outfile_ca;
+  string fullpath_tr = outpath + "/" + outfile_tr;
 
   // Write total LO thetag leading jet distrib
   {
@@ -321,7 +349,36 @@ void write_output() {
     fout.close();
     cout << "Total NLO results written to " << fullpath_nlo << endl;
   }
-
+  // Write CF color contributions to NLO thetag spectrum (leading + subleading)
+  {
+    ofstream fout(fullpath_cf);
+    write_header(fout, "CF color contribution to NLO");
+    fout << "# CF NLO thetag spectrum:" << endl;
+    fout << "# " << endl;
+    thetag_cf.output(fout);
+    fout.close();
+    cout << "CF color contribution to NLO results written to " << fullpath_cf << endl;
+  }
+  // Write CA color contributions to NLO thetag spectrum (leading + subleading)
+  {
+    ofstream fout(fullpath_ca);
+    write_header(fout, "CA color contribution to NLO");
+    fout << "# CA NLO thetag spectrum:" << endl;
+    fout << "# " << endl;
+    thetag_ca.output(fout);
+    fout.close();
+    cout << "CA color contribution to NLO results written to " << fullpath_ca << endl;
+  }
+  // Write TR color contributions to NLO thetag spectrum (leading + subleading)
+  {
+    ofstream fout(fullpath_tr);
+    write_header(fout, "TR color contribution to NLO");
+    fout << "# TR NLO thetag spectrum:" << endl;
+    fout << "# " << endl;
+    thetag_tr.output(fout);
+    fout.close();
+    cout << "TR color contribution to NLO results written to " << fullpath_tr << endl;
+  }
 }
 
 //----------------------------------------------------------------------
@@ -398,25 +455,27 @@ int main(int argc, char** argv) {
   cout << endl;
   cout << "Summary:" << endl;
   cout << "  Processed events: " << iev << endl;
-  cout << "  Born 2jet cross-section: " << sigma_born.sum() << " +- "
-       << sigma_born.error_on_sum() << " nb" << endl;
+  cout << "  Born 2jet cross-section: " << sigma_2jet_born.sum() << " +- "
+       << sigma_2jet_born.error_on_sum() << " nb" << endl;
+  cout << "  NLO only 2jet cross-section: " << alphaS_over_2_pi*sigma_2jet_nlo.sum() << " +- "
+            << alphaS_over_2_pi*sigma_2jet_nlo.error_on_sum() << " nb" << endl;
+  cout << "  NLO only 3jet cross-section: " << alphaS_over_2_pi*alphaS_over_2_pi*sigma_3jet_nlo.sum() << " +- "
+                 << alphaS_over_2_pi*alphaS_over_2_pi*sigma_3jet_nlo.error_on_sum() << " nb" << endl;
   cout << endl;
   cout << "  Color decomposition:" << endl;
-  cout << "    CF contribution:   " << sigma_cf.sum() << " +- "
-       << sigma_cf.error_on_sum() << " nb" << endl;
-  cout << "    CA contribution:   " << sigma_ca.sum() << " +- "
-       << sigma_ca.error_on_sum() << " nb" << endl;
-  cout << "    TR*nf contribution: " << sigma_tr.sum() << " +- "
-       << sigma_tr.error_on_sum() << " nb" << endl;
+  cout << "    CF contribution:   " << alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*sigma_cf.sum() << " +- "
+       << alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*sigma_cf.error_on_sum() << " nb" << endl;
+  cout << "    CA contribution:   " << alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*sigma_ca.sum() << " +- "
+       << alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*sigma_ca.error_on_sum() << " nb" << endl;
+  cout << "    TR*nf contribution: " << alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*sigma_tr.sum() << " +- "
+       << alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*sigma_tr.error_on_sum() << " nb" << endl;
+  cout << "  Sum of color contributions = " << alphaS_over_2_pi*alphaS_over_2_pi*(CF*CF*sigma_cf.sum() + CF*CA*sigma_ca.sum() + CF*NF*TR*sigma_tr.sum()) << " nb" << endl;
   cout << endl;
-  //cout << "  theta_g histogram entries: " << thetag_nlo.total_entries() << endl;
-  cout << "  LO theta_g histogram integral: " << thetag_lo.integral() << " +- "
-       << thetag_lo.integral_error() << " nb" << endl;
-  cout << endl;
-  cout << "DEBUGGING:" << endl;
-  cout << " LO (NA=1 && N=3) events produced: " << n1 << endl;
-  cout << " No substructure found in " << n2 << " LO events" << endl;
-  cout << " Fraction of no substructure LO events: " << (double)n2/n1 << endl;
+  cout << "Acceptance ratio:" << endl;
+  cout << " 2jet NLO only events: " << n1 << endl;
+  cout << " Fraction of LO 3jet events with no subtructure: " << (double)n2/n1 << endl;
+  cout << " 3jet NLO only events: " << n3 << endl;
+  cout << " Fraction of NLO 3jet events with no substructure: " << (double)n4/n3 << endl;
 
   return 0;
 }
