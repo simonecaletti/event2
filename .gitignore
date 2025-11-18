@@ -17,7 +17,8 @@ analyses/*/output/*.dat
 
 # Data in scripts/ folder
 scripts/CA
-scripts JADE
+scripts/JADE
+scripts/*.pdf
 
 # Fortran compiled modules
 *.mod
