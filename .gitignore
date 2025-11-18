@@ -10,6 +10,8 @@ analyses/*/analysis
 analyses/*/thetag
 analyses/*/thetag_jade
 analyses/*/example
+analyses/*/tetest_thrust
+analyses/*/ptmmdt
 
 # Output data files (keep directory structure)
 analyses/*/output/*.dat
