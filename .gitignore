@@ -7,10 +7,17 @@ lib/libevent2.a
 # Executables
 analyses/*/zg_spectrum
 analyses/*/analysis
+analyses/*/thetag
+analyses/*/thetag_jade
+analyses/*/example
 
 # Output data files (keep directory structure)
 analyses/*/output/*.dat
 !analyses/*/output/.gitkeep
+
+# Data in scripts/ folder
+scripts/CA
+scripts JADE
 
 # Fortran compiled modules
 *.mod
