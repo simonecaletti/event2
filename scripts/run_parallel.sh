@@ -30,6 +30,11 @@ OUTPUT_PREFIX="output"
 # Maximum number of concurrent jobs (for CPU throttling)
 MAX_CONCURRENT=10
 
+# Seed offset: adds this value to all seeds from the table
+# Change this value between runs to get different seeds without overlap
+# Example: SEED_OFFSET=0 for first run, SEED_OFFSET=100000 for second run
+SEED_OFFSET=0
+
 # =============================================================================
 
 # Seed table for uncorrelated random number generation
@@ -118,8 +123,8 @@ get_seeds() {
   if [ $job_index -le $num_pairs ]; then
     # Direct lookup for first 30 jobs
     local array_index=$(((job_index - 1) * 2))
-    SEED1=${SEED_TABLE[$array_index]}
-    SEED2=${SEED_TABLE[$((array_index + 1))]}
+    SEED1=$((${SEED_TABLE[$array_index]} + SEED_OFFSET))
+    SEED2=$((${SEED_TABLE[$((array_index + 1))]} + SEED_OFFSET))
   else
     # Combination scheme for jobs beyond the table size
     # Map job_index to a unique combination, skipping diagonal (i1 == i2)
@@ -134,11 +139,11 @@ get_seeds() {
 
     # Get seed1 from pair i1 (first seed of the pair)
     local array_index1=$((i1 * 2))
-    SEED1=${SEED_TABLE[$array_index1]}
+    SEED1=$((${SEED_TABLE[$array_index1]} + SEED_OFFSET))
 
     # Get seed2 from pair i2 (second seed of the pair)
     local array_index2=$((i2 * 2 + 1))
-    SEED2=${SEED_TABLE[$array_index2]}
+    SEED2=$((${SEED_TABLE[$array_index2]} + SEED_OFFSET))
   fi
 }
 
@@ -154,6 +159,7 @@ echo "Number of Jobs:    $NUM_JOBS"
 echo "Events per Job:    $EVENTS_PER_JOB"
 echo "Max Concurrent:    $MAX_CONCURRENT"
 echo "Extra Arguments:   $EXTRA_ARGS"
+echo "Seed Offset:       $SEED_OFFSET"
 echo "========================================"
 echo ""
 
