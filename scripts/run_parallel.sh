@@ -30,6 +30,11 @@ OUTPUT_PREFIX="output"
 # Maximum number of concurrent jobs (for CPU throttling)
 MAX_CONCURRENT=10
 
+# Starting job index: auto-detects last output folder and continues from there
+# Set to 1 to start fresh, or leave as "auto" to continue from last folder
+# Example: if output_020 exists, next batch will start at output_021
+START_JOB_INDEX="auto"
+
 # Seed offset: adds this value to all seeds from the table
 # Change this value between runs to get different seeds without overlap
 # Example: SEED_OFFSET=0 for first run, SEED_OFFSET=100000 for second run
@@ -147,6 +152,25 @@ get_seeds() {
   fi
 }
 
+# Auto-detect starting job index if set to "auto"
+if [ "$START_JOB_INDEX" = "auto" ]; then
+  # Find the highest numbered output directory
+  MAX_EXISTING=0
+  for dir in ${OUTPUT_PREFIX}_*; do
+    if [ -d "$dir" ]; then
+      # Extract number from directory name (e.g., output_042 -> 42)
+      NUM=$(echo "$dir" | sed "s/^${OUTPUT_PREFIX}_0*//")
+      if [[ "$NUM" =~ ^[0-9]+$ ]] && [ "$NUM" -gt "$MAX_EXISTING" ]; then
+        MAX_EXISTING=$NUM
+      fi
+    fi
+  done
+  START_JOB_INDEX=$((MAX_EXISTING + 1))
+  echo "Auto-detected starting index: $START_JOB_INDEX"
+else
+  echo "Using manual starting index: $START_JOB_INDEX"
+fi
+
 # Calculate total events
 TOTAL_EVENTS=$((EVENTS_PER_JOB * NUM_JOBS))
 
@@ -159,6 +183,7 @@ echo "Number of Jobs:    $NUM_JOBS"
 echo "Events per Job:    $EVENTS_PER_JOB"
 echo "Max Concurrent:    $MAX_CONCURRENT"
 echo "Extra Arguments:   $EXTRA_ARGS"
+echo "Starting Index:    $START_JOB_INDEX"
 echo "Seed Offset:       $SEED_OFFSET"
 echo "========================================"
 echo ""
@@ -224,7 +249,9 @@ for ((i = 1; i <= NUM_JOBS; i++)); do
   get_seeds $i
 
   # Generate output directory name with zero-padded number
-  OUTPUT_DIR=$(printf "${OUTPUT_PREFIX}_%03d" $i)
+  # Use START_JOB_INDEX as offset for folder numbering
+  FOLDER_NUM=$((START_JOB_INDEX + i - 1))
+  OUTPUT_DIR=$(printf "${OUTPUT_PREFIX}_%03d" $FOLDER_NUM)
 
   # Create output directory if it doesn't exist
   mkdir -p "$OUTPUT_DIR"
@@ -250,7 +277,8 @@ echo "========================================"
 echo "Execution Complete"
 echo "========================================"
 echo "Total Time: ${ELAPSED}s"
-echo "Output directories: ${OUTPUT_PREFIX}_001 to ${OUTPUT_PREFIX}_$(printf "%03d" $NUM_JOBS)"
+LAST_FOLDER=$((START_JOB_INDEX + NUM_JOBS - 1))
+echo "Output directories: ${OUTPUT_PREFIX}_$(printf "%03d" $START_JOB_INDEX) to ${OUTPUT_PREFIX}_$(printf "%03d" $LAST_FOLDER)"
 echo ""
 echo "To merge results, use:"
 echo "  ./merge_parallel_results ${OUTPUT_PREFIX}_* merged_output"
