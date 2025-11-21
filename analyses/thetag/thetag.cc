@@ -138,7 +138,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         thetag_lo_lead.add_entry(thetag_value, alphaS_over_2_pi*weight);
         thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
     }
-    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+    if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
@@ -146,7 +146,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         thetag_lo_sub.add_entry(thetag_value, alphaS_over_2_pi*weight);
         thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
     }
-    else {
+    if (!leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure() && !subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         n2 ++;
     }
 
@@ -199,7 +199,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         sigma_tr.add_entry(weight * tr_frac);
 
     }
-    else if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
+    if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
@@ -225,7 +225,7 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         sigma_tr.add_entry(weight * tr_frac);
 
     }
-    else {
+    if (!leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure() && !subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         n4 ++;
     }
 
