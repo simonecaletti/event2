@@ -24,16 +24,11 @@ NUM_JOBS=20
 # Extra arguments to pass to the executable
 EXTRA_ARGS="-beta 0"
 
-# Output directory prefix (folders will be named: output_001, output_002, ...)
+# Output directory prefix (folders will be named: output_seed1_seed2)
 OUTPUT_PREFIX="output"
 
 # Maximum number of concurrent jobs (for CPU throttling)
 MAX_CONCURRENT=10
-
-# Starting job index: auto-detects last output folder and continues from there
-# Set to 1 to start fresh, or leave as "auto" to continue from last folder
-# Example: if output_020 exists, next batch will start at output_021
-START_JOB_INDEX="auto"
 
 # Seed offset: adds this value to all seeds from the table
 # Change this value between runs to get different seeds without overlap
@@ -152,25 +147,6 @@ get_seeds() {
   fi
 }
 
-# Auto-detect starting job index if set to "auto"
-if [ "$START_JOB_INDEX" = "auto" ]; then
-  # Find the highest numbered output directory
-  MAX_EXISTING=0
-  for dir in ${OUTPUT_PREFIX}_*; do
-    if [ -d "$dir" ]; then
-      # Extract number from directory name (e.g., output_042 -> 42)
-      NUM=$(echo "$dir" | sed "s/^${OUTPUT_PREFIX}_0*//")
-      if [[ "$NUM" =~ ^[0-9]+$ ]] && [ "$NUM" -gt "$MAX_EXISTING" ]; then
-        MAX_EXISTING=$NUM
-      fi
-    fi
-  done
-  START_JOB_INDEX=$((MAX_EXISTING + 1))
-  echo "Auto-detected starting index: $START_JOB_INDEX"
-else
-  echo "Using manual starting index: $START_JOB_INDEX"
-fi
-
 # Calculate total events
 TOTAL_EVENTS=$((EVENTS_PER_JOB * NUM_JOBS))
 
@@ -183,7 +159,6 @@ echo "Number of Jobs:    $NUM_JOBS"
 echo "Events per Job:    $EVENTS_PER_JOB"
 echo "Max Concurrent:    $MAX_CONCURRENT"
 echo "Extra Arguments:   $EXTRA_ARGS"
-echo "Starting Index:    $START_JOB_INDEX"
 echo "Seed Offset:       $SEED_OFFSET"
 echo "========================================"
 echo ""
@@ -248,18 +223,45 @@ for ((i = 1; i <= NUM_JOBS; i++)); do
   # Get uncorrelated seeds from seed table
   get_seeds $i
 
-  # Generate output directory name with zero-padded number
-  # Use START_JOB_INDEX as offset for folder numbering
-  FOLDER_NUM=$((START_JOB_INDEX + i - 1))
-  OUTPUT_DIR=$(printf "${OUTPUT_PREFIX}_%03d" $FOLDER_NUM)
+  # Generate output directory name based on seeds
+  OUTPUT_DIR="${OUTPUT_PREFIX}_${SEED1}_${SEED2}"
+
+  # Skip if folder already exists with log files
+  if [ -d "$OUTPUT_DIR" ] && [ -n "$(find "$OUTPUT_DIR" -maxdepth 1 -name "*.log" -print -quit)" ]; then
+    echo "[Job $i] Skipping existing folder: $OUTPUT_DIR"
+    continue
+  fi
 
   # Create output directory if it doesn't exist
   mkdir -p "$OUTPUT_DIR"
 
   JOB_LIST+=("$i $EVENTS $SEED1 $SEED2 $OUTPUT_DIR")
 done
+</text>
 
-echo "Starting parallel execution..."
+<old_text line=297>
+echo ""
+echo "========================================"
+echo "Execution Complete"
+echo "========================================"
+echo "Total Time: ${ELAPSED}s"
+echo "Output directories used:"
+for ((i = 1; i <= NUM_JOBS; i++)); do
+  FOLDER_NUM=${AVAILABLE_FOLDERS[$((i - 1))]}
+  echo "  ${OUTPUT_PREFIX}_$(printf "%03d" $FOLDER_NUM)"
+done
+echo ""
+echo "To merge results, use:"
+echo "  ./merge_parallel_results ${OUTPUT_PREFIX}_* merged_output"
+echo "========================================"
+
+# Check if we have any jobs to run
+if [ ${#JOB_LIST[@]} -eq 0 ]; then
+  echo "No jobs to run - all folders already exist with log files"
+  exit 0
+fi
+
+echo "Starting parallel execution with ${#JOB_LIST[@]} jobs..."
 echo ""
 
 # Track start time
@@ -277,8 +279,7 @@ echo "========================================"
 echo "Execution Complete"
 echo "========================================"
 echo "Total Time: ${ELAPSED}s"
-LAST_FOLDER=$((START_JOB_INDEX + NUM_JOBS - 1))
-echo "Output directories: ${OUTPUT_PREFIX}_$(printf "%03d" $START_JOB_INDEX) to ${OUTPUT_PREFIX}_$(printf "%03d" $LAST_FOLDER)"
+echo "Jobs completed: ${#JOB_LIST[@]}"
 echo ""
 echo "To merge results, use:"
 echo "  ./merge_parallel_results ${OUTPUT_PREFIX}_* merged_output"
