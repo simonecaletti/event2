@@ -16,7 +16,7 @@
 EXECUTABLE="../analyses/thetag/thetag"
 
 # Number of events per job
-EVENTS_PER_JOB=500000
+EVENTS_PER_JOB=1000
 
 # Number of parallel jobs
 NUM_JOBS=20
@@ -237,23 +237,7 @@ for ((i = 1; i <= NUM_JOBS; i++)); do
 
   JOB_LIST+=("$i $EVENTS $SEED1 $SEED2 $OUTPUT_DIR")
 done
-</text>
 
-<old_text line=297>
-echo ""
-echo "========================================"
-echo "Execution Complete"
-echo "========================================"
-echo "Total Time: ${ELAPSED}s"
-echo "Output directories used:"
-for ((i = 1; i <= NUM_JOBS; i++)); do
-  FOLDER_NUM=${AVAILABLE_FOLDERS[$((i - 1))]}
-  echo "  ${OUTPUT_PREFIX}_$(printf "%03d" $FOLDER_NUM)"
-done
-echo ""
-echo "To merge results, use:"
-echo "  ./merge_parallel_results ${OUTPUT_PREFIX}_* merged_output"
-echo "========================================"
 
 # Check if we have any jobs to run
 if [ ${#JOB_LIST[@]} -eq 0 ]; then
