@@ -46,17 +46,17 @@ string outfile_ca = "thetag_CA.dat";
 string outfile_tr = "thetag_TR.dat";
 
 // Histograms
-SimpleHist thetag_lo_lead(0.01, 1.0, 40, true);          // LO JADE thetag from leading jet
-SimpleHist thetag_lo_sub(0.01, 1.0, 40, true);           // same but subleading jet
-SimpleHist thetag_lo(0.01, 1.0, 40, true);               // sum of leading and subleading
-SimpleHist thetag_nlo_lead(0.01, 1.0, 40, true);         // NLO JADE thetag from leading jet
-SimpleHist thetag_nlo_sub(0.01, 1.0, 40, true);          // same but subleading
-SimpleHist thetag_nlo(0.01, 1.0, 40, true);              // sum of leading and subleading
+SimpleHist thetag_lo_lead(0.001, 1.0, 50, true);          // LO JADE thetag from leading jet
+SimpleHist thetag_lo_sub(0.001, 1.0, 50, true);           // same but subleading jet
+SimpleHist thetag_lo(0.001, 1.0, 50, true);               // sum of leading and subleading
+SimpleHist thetag_nlo_lead(0.001, 1.0, 50, true);         // NLO JADE thetag from leading jet
+SimpleHist thetag_nlo_sub(0.001, 1.0, 50, true);          // same but subleading
+SimpleHist thetag_nlo(0.001, 1.0, 50, true);              // sum of leading and subleading
 
 // Color factor decomposition histograms
-SimpleHist thetag_cf(0.01, 1.0, 40, true);     // CF contribution
-SimpleHist thetag_ca(0.01, 1.0, 40, true);     // CA contribution
-SimpleHist thetag_tr(0.01, 1.0, 40, true);     // TR*nf contribution
+SimpleHist thetag_cf(0.001, 1.0, 50, true);     // CF contribution
+SimpleHist thetag_ca(0.001, 1.0, 50, true);     // CA contribution
+SimpleHist thetag_tr(0.001, 1.0, 50, true);     // TR*nf contribution
 
 // Cross sections
 AverageAndError sigma_2jet_born;
