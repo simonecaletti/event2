@@ -140,16 +140,16 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
-        thetag_lo_lead.add_entry(thetag_value, alphaS_over_2_pi*weight);
-        thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
+        thetag_lo_lead.add_entry(thetag_value/R, alphaS_over_2_pi*weight);
+        thetag_lo.add_entry(thetag_value/R, alphaS_over_2_pi*weight);
     }
     if( subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         // extract thetag value
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
-        thetag_lo_sub.add_entry(thetag_value, alphaS_over_2_pi*weight);
-        thetag_lo.add_entry(thetag_value, alphaS_over_2_pi*weight);
+        thetag_lo_sub.add_entry(thetag_value/R, alphaS_over_2_pi*weight);
+        thetag_lo.add_entry(thetag_value/R, alphaS_over_2_pi*weight);
     }
     if (!leading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure() && !subleading_jet_sd.structure_of<contrib::SoftDrop>().has_substructure()) {
         n2 ++;
@@ -186,8 +186,8 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         double thetag_value = leading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
-        thetag_nlo_lead.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
-        thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+        thetag_nlo_lead.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+        thetag_nlo.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*weight);
 
         // Get color factor decomposition from EVENT2
         // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
@@ -197,9 +197,9 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         double tr_frac = subcom_.TFsub;
 
         // Fill color-decomposed histograms
-        thetag_cf.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
-        thetag_ca.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
-        thetag_tr.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
+        thetag_cf.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
+        thetag_ca.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
+        thetag_tr.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
 
         // Accumulate color-decomposed cross sections
         sigma_cf.add_entry(weight * cf_frac);
@@ -212,8 +212,8 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         double thetag_value = subleading_jet_sd.structure_of<contrib::SoftDrop>().delta_R();
         //cout << "thetag = " << thetag_value << endl;
         // fill the histogram
-        thetag_nlo_sub.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
-        thetag_nlo.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+        thetag_nlo_sub.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*weight);
+        thetag_nlo.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*weight);
 
         // Get color factor decomposition from EVENT2
         // These are the fractional contributions: CF*CFsub + CA*CAsub + TR*nf*TFsub = 1
@@ -223,9 +223,9 @@ void user_analysis(int &N, int &NA, int &itype, double p[7][4], double &weight) 
         double tr_frac = subcom_.TFsub;
 
         // Fill color-decomposed histograms
-        thetag_cf.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
-        thetag_ca.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
-        thetag_tr.add_entry(thetag_value, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
+        thetag_cf.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*CF*CF*weight * cf_frac);
+        thetag_ca.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*CF*CA*weight * ca_frac);
+        thetag_tr.add_entry(thetag_value/R, alphaS_over_2_pi*alphaS_over_2_pi*CF*NF*TR*weight * tr_frac);
 
         // Accumulate color-decomposed cross sections
         sigma_cf.add_entry(weight * cf_frac);
