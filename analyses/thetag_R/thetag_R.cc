@@ -430,8 +430,8 @@ int main(int argc, char** argv) {
 
   // Initialize SoftDrop, e+e- version is different from default!
   sd = contrib::SoftDrop(beta_sd, zcut,
-                         contrib::SoftDrop::cos_theta_E,
-                         1.0,  // R0
+                         contrib::SoftDrop::theta_E,
+                         R,  // R0
                          std::numeric_limits<double>::infinity(),
                          contrib::SoftDrop::larger_E);
 
