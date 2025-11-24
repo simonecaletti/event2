@@ -83,7 +83,14 @@ int NF = 5;
 JetDefinition jet_def;
 //JadePlugin* p_jade_plugin = nullptr;
 //Recluster* p_recluster = nullptr;
-contrib::SoftDrop* sd = nullptr; // dummy, will be overridden
+//contrib::SoftDrop sd(beta_sd, zcut);
+
+// Initialize SoftDrop, e+e- version is different from default!
+contrib::SoftDrop sd(beta_sd, zcut,
+                       contrib::SoftDrop::cos_theta_E,
+                       1.0,  // R0
+                       std::numeric_limits<double>::infinity(),
+                       contrib::SoftDrop::larger_E);
 
 //----------------------------------------------------------------------
 // User analysis function
