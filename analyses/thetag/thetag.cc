@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <vector>
 #include <algorithm>
@@ -417,13 +418,12 @@ int main(int argc, char** argv) {
   // Initialize jet definition (e+e- kt algorithm for exclusive clustering)
   jet_def = JetDefinition(ee_kt_algorithm);
 
-  // Initialize JADE plugin and recluster for SoftDrop
-  //p_jade_plugin = new JadePlugin();
-  //p_recluster = new Recluster(JetDefinition(p_jade_plugin));
-
-  // Reinitialize SoftDrop with potentially updated parameters and JADE reclustering
-  sd = contrib::SoftDrop(beta_sd, zcut);
-  //sd.set_reclustering(true, p_recluster);
+  // Initialize SoftDrop, e+e- version is different from default!
+  sd = contrib::SoftDrop(beta_sd, zcut,
+                         contrib::SoftDrop::cos_theta_E,
+                         1.0,  // R0
+                         std::numeric_limits<double>::infinity(),
+                         contrib::SoftDrop::larger_E);
 
   // Print configuration
   cout << "========================================" << endl;
