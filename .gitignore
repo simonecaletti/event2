@@ -13,6 +13,9 @@ analyses/*/example
 analyses/*/test_thrust
 analyses/*/ptmmdt
 
+# fastjet
+fastjet/
+
 # Output data files (keep directory structure)
 analyses/*/output/*.dat
 !analyses/*/output/.gitkeep
