@@ -420,7 +420,13 @@ int main(int argc, char** argv) {
   p_recluster = new Recluster(JetDefinition(p_jade_plugin));
 
   // Reinitialize SoftDrop with potentially updated parameters and JADE reclustering
-  sd = contrib::SoftDrop(beta_sd, zcut);
+  //sd = contrib::SoftDrop(beta_sd, zcut); OLD should be wrong?
+  // Initialize SoftDrop, e+e- version is different from default!
+  sd = contrib::SoftDrop(beta_sd, zcut,
+                         contrib::SoftDrop::cos_theta_E,
+                         1.0,  // R0
+                         std::numeric_limits<double>::infinity(),
+                         contrib::SoftDrop::larger_E);
   sd.set_reclustering(true, p_recluster);
 
   // Print configuration
